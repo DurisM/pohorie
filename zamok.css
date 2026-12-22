@@ -1,10 +1,11 @@
 /* odpočet: šálka zhora, čas je v káve a pena obehne okraj raz za minútu */
-.zamknute>:not(#zamok){display:none!important}
+.zamknute>:not(#zamok,#zvuk){display:none!important}.zamknute #zvuk{z-index:51}
 .zamknute,#zamok{background:radial-gradient(circle at 50% 40%,#8a5a3c,#3b2217 75%)}
 #zamok{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3.4vh,34px);padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));text-align:center;color:var(--pena);transition:opacity .8s}
 #zamok[hidden]{display:none}#zamok.prec{opacity:0;pointer-events:none}
 #zamok h1{font-weight:600;font-size:clamp(38px,7.4vmin,72px);line-height:1;letter-spacing:-.02em}#zText{font-size:clamp(20px,2.9vmin,27px);line-height:1.25;text-wrap:balance}
-#zSalka{--s:min(92vw,62vh,560px);position:relative;flex:none;width:var(--s);height:var(--s)}#zSalka svg{display:block;width:100%;height:100%;overflow:visible}
+#zHudba{font-size:20px;line-height:1.2;color:#f0d9b5;visibility:hidden;opacity:0;transition:opacity .5s,visibility 0s .5s}#zHudba i{font-style:normal}.cakaTuk #zamok:not(.hotovo) #zHudba{visibility:visible;opacity:1;transition:opacity .5s}
+#zSalka{--s:min(92vw,58vh,560px);position:relative;flex:none;width:var(--s);height:var(--s)}#zSalka svg{display:block;width:100%;height:100%;overflow:visible}
 .tien{fill:#1b1310;opacity:.38;filter:blur(14px)}
 #zKruh{fill:none;stroke:#fbf3e6;stroke-width:5;stroke-linecap:round;stroke-dasharray:100;transition:stroke-dashoffset .9s linear}
 #zPena{fill:#fbf3e6;transform-origin:200px 200px;transform:scale(0);transition:transform 1.5s cubic-bezier(.3,.7,.2,1)}.hotovo #zPena{transform:scale(.86)}
@@ -13,5 +14,5 @@
 #zCas{display:flex}#zCas span{width:calc(var(--s)*.192);display:block}#zCas b{display:block;font-weight:600;font-size:calc(var(--s)*.145);line-height:.86;font-variant-numeric:tabular-nums lining-nums}#zCas small{display:block;font-size:max(14px,calc(var(--s)*.038));line-height:1.1;color:#f0d9b5}
 #zVstup{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58%;height:58%;border-radius:50%;color:#6b2a22;font-weight:600;font-size:calc(var(--s)*.105);line-height:1;padding-top:.15em;animation:zPrid .6s .9s both}#zVstup[hidden]{display:none}#zVstup:hover{color:#a33c30}#zVstup:focus-visible{outline-color:#c98a2b;outline-offset:-8px}
 @keyframes zPrid{from{opacity:0}}
-@media(max-height:460px) and (orientation:landscape){#zamok{display:grid;grid-template-columns:auto minmax(0,300px);grid-template-rows:1fr 1fr;justify-content:center;gap:10px 34px;text-align:left}#zSalka{--s:min(88vh,50vw);grid-row:1/3;grid-column:1}#zamok h1{grid-column:2;grid-row:1;align-self:end}#zText{grid-column:2;grid-row:2;align-self:start}}
+@media(max-height:460px) and (orientation:landscape){#zamok{display:grid;grid-template-columns:auto minmax(0,300px);grid-template-rows:1fr auto 1fr;justify-content:center;gap:10px 34px;text-align:left}#zSalka{--s:min(88vh,50vw);grid-row:1/4;grid-column:1}#zamok h1{grid-column:2;grid-row:1;align-self:end}#zText{grid-column:2;grid-row:2}#zHudba{grid-column:2;grid-row:3}}
 @media(prefers-reduced-motion:reduce){#zKruh,#zPena,#zamok{transition:none}#zVstup{animation:none}}

@@ -7,8 +7,9 @@ window.TEXTY = {
 
   // Odpočet, kým je stránka zamknutá. Čas odomknutia je v zamok.js. Tvary slov: 1, 2 až 4, 5 a viac
   odpocet: {
-    nadpis: `Ešte chvíľu`, text: `Stránka sa otvorí 23. decembra o 23:59.`,
+    nadpis: `Ešte chvíľu`, text: `Stránka sa otvorí 23. decembra o 23:59.`,
     hotovo: `Už je čas`, hotovoText: `Stránka je otvorená.`, vstup: `Vstúpiť`,
+    hudba: `Ťukni a zahrá hudba`, hudbaMys: `Klikni a zahrá hudba`,
     dni: [`deň`, `dni`, `dní`], hodiny: [`hodina`, `hodiny`, `hodín`], minuty: [`minúta`, `minúty`, `minút`], sekundy: [`sekunda`, `sekundy`, `sekúnd`],
   },
 
