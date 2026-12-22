@@ -11,16 +11,15 @@ let akt=0,krok=-1,vUvode=true,zhora=false; // krok: -1 = celá hora, 0..n-1 = za
 const inf=i=>T.vrcholy[V[i].id],MES=['januára','februára','marca','apríla','mája','júna','júla','augusta','septembra','októbra','novembra','decembra'];
 const MESN=['január','február','marec','apríl','máj','jún','júl','august','september','október','november','december'],mesiac=d=>{const[r,m]=d.split('-');return`${MESN[m-1]} ${r}`};
 const den=d=>{const[r,m,x]=d.split('-');return`${+x}. ${MES[m-1]} ${r}`};
-function vypln(){const i=akt,t=inf(i),F=V[i].fotky,n=F.length,k=krok,naVrchu=k===n-1&&n>0;
+function vypln(){const i=akt,t=inf(i),F=V[i].fotky,n=F.length,k=krok;
   $('nazov').textContent=t.nazov;$('znak').style.setProperty('--z',ZNACKY[t.znacka]);$('typ').textContent=t.typ||'';$('typ').hidden=!t.typ;
   const c=$('cesta');c.hidden=!n;c.innerHTML='';
   F.forEach((f,q)=>{const b=document.createElement('button');b.innerHTML=`<img alt="" src="${f.m}"><span>${mesiac(f.d)}</span>`;b.setAttribute('aria-label',`Káva z ${den(f.d)}`);if(q===k)b.setAttribute('aria-current','step');b.onclick=()=>zastav(q);c.append(b)});
   $('panel').classList.toggle('prehlad',k<0);
-  const f=$('foto');f.hidden=k<0&&n>0;f.classList.toggle('prazdna',!n);f.disabled=!n;f.setAttribute('aria-label',n?'Ukázať celú fotku':'Miesto na našu fotku');
+  const f=$('foto');f.hidden=k<0;f.setAttribute('aria-label','Ukázať celú fotku');
   if(k>=0){$('img').src=`foto/${F[k].s}.jpg`;$('datum').textContent=den(F[k].d)}
   $('datum').hidden=k<0;
-  const o=$('odkaz'),prazdny=!t.odkaz.trim(),uk=naVrchu||!n;o.classList.toggle('chyba',uk&&prazdny&&n>0);o.textContent=!uk?'':prazdny?(n?'✎ sem príde tvoj odkaz':''):t.odkaz.trim();
-  $('telo').classList.toggle('prazdne',!n&&prazdny);
+  $('obsah').hidden=!n;$('list').hidden=!!n;
   $('spat').disabled=i===0&&k<0;$('dalej').disabled=i===N-1;
   $('dalej').setAttribute('aria-label',k<n-1?'Vyššie po ceste':'Ďalšia hora');$('spat').setAttribute('aria-label',k>=0?'Nižšie po ceste':'Predošlá hora');
   $('hore').hidden=!(k<0&&n);
@@ -40,7 +39,18 @@ const vpred=()=>vUvode?chod(0):krok<V[akt].fotky.length-1?zastav(krok+1):chod(ak
 $('start').onclick=()=>chod(0);$('spat').onclick=vzad;$('dalej').onclick=vpred;$('hore').onclick=()=>zastav(0);
 $('pohlad').onclick=()=>{zhora=!zhora;if(zhora&&krok>=0){krok=-1;vypln()}popisPohladu();gl&&gl.pohlad(zhora)};
 $('foto').onclick=()=>{$('velka').src=`foto/${V[akt].fotky[krok].s}-cela.jpg`;$('lupa').showModal()};$('zavri').onclick=()=>$('lupa').close();$('lupa').onclick=e=>{if(e.target===$('lupa'))$('lupa').close()};
-addEventListener('keydown',e=>{if($('lupa').open)return;if(e.key==='ArrowRight'||e.key==='ArrowUp')vpred();if((e.key==='ArrowLeft'||e.key==='ArrowDown')&&!vUvode)vzad()});
+addEventListener('keydown',e=>{if($('lupa').open||e.target===$('pismo'))return;if(e.key==='ArrowRight'||e.key==='ArrowUp')vpred();if((e.key==='ArrowLeft'||e.key==='ArrowDown')&&!vUvode)vzad()});
+
+/* ---------- list na poslednej hore: ostáva v prehliadači, kým ho sama nepošle ---------- */
+(()=>{const L=T.list,p=$('pismo'),s=$('stav'),b=$('posli'),K='kavove-pohorie-list';
+  document.querySelector('#list label').textContent=L.vyzva;b.textContent=L.poslat;s.textContent=L.sukromie;
+  try{p.value=localStorage.getItem(K)||''}catch{}
+  const stav=()=>{b.disabled=!p.value.trim()};stav();
+  p.oninput=()=>{stav();let ok=true;try{localStorage.setItem(K,p.value)}catch{ok=false}s.textContent=ok?L.sukromie:L.neulozene};
+  const kopiruj=async()=>{let ok=false;try{await navigator.clipboard.writeText(p.value);ok=true}catch{p.focus();p.select();try{ok=document.execCommand('copy')}catch{}}s.textContent=ok?L.skopirovane:L.neskopirovane};
+  $('list').onsubmit=async e=>{e.preventDefault();if(!p.value.trim())return;
+    if(navigator.share){try{await navigator.share({text:p.value});return}catch(x){if(x.name==='AbortError')return}}
+    await kopiruj()}})();
 
 /* ---------- 3D ---------- */
 const GLSL=`

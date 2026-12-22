@@ -10,7 +10,8 @@
 <section id="panel" aria-live="polite">
   <div id="tabula"><i id="znak"></i><div><h2 id="nazov"></h2><p id="typ"></p></div></div>
   <div id="telo"><div id="cesta" role="group" aria-label="Kávy na ceste, od najstaršej po najnovšiu"></div>
-    <div id="obsah"><button id="foto"><img id="img" alt="Fotka kávy"></button><div id="slova"><p id="datum"></p><p id="odkaz"></p><button id="hore" class="tlac">Vyraziť hore</button></div></div></div>
+    <div id="obsah"><button id="foto"><img id="img" alt="Fotka kávy"></button><div id="slova"><p id="datum"></p><button id="hore" class="tlac">Vyraziť hore</button></div></div>
+    <form id="list" hidden><label for="pismo"></label><textarea id="pismo" rows="5" maxlength="4000" aria-describedby="stav"></textarea><p id="stav" role="status"></p><button class="tlac" id="posli"></button></form></div>
 </section>
 <button id="pohlad" class="tlac"></button>
 <nav id="nav" aria-label="Vrcholy"><button id="spat" aria-label="Predošlý vrchol">←</button><div id="profil"></div><button id="dalej" aria-label="Ďalší vrchol">→</button></nav>

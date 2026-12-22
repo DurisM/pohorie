@@ -35,11 +35,10 @@ body:not(.uvod) #intro{opacity:0;visibility:hidden;transition:opacity .7s,visibi
 #foto{display:block;width:100%;padding:0;cursor:zoom-in;margin-bottom:12px}
 #foto img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
 #datum{font-size:22px;font-weight:600;line-height:1.2}
-#odkaz{margin-top:8px;font-size:22px;line-height:1.28;white-space:pre-line;overflow-wrap:anywhere}
-#odkaz.chyba{border:2px dashed #fbf3e680;padding:10px 12px 6px;color:#fbf3e6c8}
-#odkaz:empty{display:none}
 #hore{margin-top:16px}
-#foto.prazdna{border:2px dashed #fbf3e6a0;aspect-ratio:1;cursor:default;margin:0}#foto.prazdna img{display:none}
+#list{flex:1;min-width:0}#list label{display:block;font-size:24px;font-weight:600;line-height:1.15}
+#pismo{display:block;width:100%;margin-top:10px;padding:10px 12px 6px;font:inherit;line-height:1.28;color:var(--atrament);background:#fffaf0;border:0;border-radius:4px;resize:none;user-select:text;-webkit-user-select:text}
+#stav{margin:8px 0 12px;font-size:19px;line-height:1.2;color:#fbf3e6d8}#posli:disabled{opacity:.45;cursor:default}
 #pohlad{position:fixed;right:var(--hrana);top:max(20px,env(safe-area-inset-top))}
 #nav{position:fixed;right:var(--hrana);bottom:max(20px,env(safe-area-inset-bottom));left:calc(var(--hrana) + 400px);display:flex;align-items:center;justify-content:flex-end;gap:8px}
 #spat,#dalej{flex:none;width:56px;height:56px;background:var(--tabula);color:var(--atrament);font-size:30px;line-height:1;border-radius:4px}
@@ -51,15 +50,13 @@ body:not(.uvod) #intro{opacity:0;visibility:hidden;transition:opacity .7s,visibi
 #lupa::backdrop{background:#1b1310ee}
 #lupa img{display:block;max-width:92vw;height:min(76vh,122vw);margin-bottom:14px}#lupa .tlac{display:block;margin:auto}
 #bezgl{display:none}
-@media(min-width:821px) and (min-height:621px){#odkaz{max-height:calc(100vh - 600px);min-height:60px;overflow:auto}}
 @media(max-width:820px),(max-height:620px){
  #panel{left:0;right:0;top:auto;bottom:calc(68px + max(10px,env(safe-area-inset-bottom)));transform:none;width:auto;padding:0 14px}
  #tabula{min-height:58px;padding:9px 42px 5px 14px;width:fit-content;max-width:100%}#tabula h2{font-size:27px}#typ{font-size:18px}
  #telo{margin:0;padding:12px;flex-direction:column;gap:12px}
- #telo.prazdne,#foto.prazdna{display:none}
  #cesta{align-self:stretch;flex-direction:row;justify-content:space-between}.prehlad #cesta span{display:none}#cesta::before{left:20px;right:20px;top:50%;bottom:auto;border-left:0;border-top:3px dotted #fbf3e690;margin:-1.5px 0 0}
  #obsah{display:flex;gap:14px;align-items:flex-start}#slova{flex:1;min-width:0}
- #foto{flex:none;width:118px;margin:0}#odkaz{font-size:20px;line-height:1.25;max-height:22vh;overflow:auto}#hore{margin-top:8px}
+ #foto{flex:none;width:118px;margin:0}#pismo{height:104px}#stav{font-size:18px;margin:6px 0 8px}#hore{margin-top:8px}
  #nav{left:14px;right:14px;bottom:max(10px,env(safe-area-inset-bottom))}#profil{max-width:none}#spat,#dalej{width:52px}
  #pohlad{right:14px;top:max(14px,env(safe-area-inset-top))}
 }
