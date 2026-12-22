@@ -50,12 +50,12 @@ V.forEach((v,i)=>{const b=document.createElement('button'),z=verejny(i),jeden=z.
 function rozpis(){[...$('mapa').querySelectorAll('textPath')].forEach(p=>{const t=p.parentNode;t.style.fontSize='1px';t.style.fontSize=clamp(2.75/t.getComputedTextLength(),.2,.5)+'px'})}
 let nad=-1,casovac;
 function zastav(k){krok=k;ZVUK.tuk(akt,k);if(zhora){zhora=false;popisPohladu()}vypln();gl&&gl.zastav(k)}
-const adresa=i=>location.pathname+location.search+(i<0?'':'#'+(i+1));
+const adresa=i=>location.pathname+location.search+(i<0?'#hory':'#'+(i+1));
 function prehlad(hned){if(vUvode)return;vUvode=true;krok=-1;zhora=false;popisPohladu();clearTimeout(casovac);document.body.classList.add('uvod');ZVUK.na('uvod',akt,-1);if(gl)gl.prehlad(hned||pokoj)}
 function domov(){if(vUvode)return;if(history.state&&history.state.hora)history.back();else{try{history.replaceState(null,'',adresa(-1))}catch{}prehlad()}}
 KNIHA.naHoru=h=>chod(V.findIndex(v=>v.id===h));
-addEventListener('popstate',()=>{if(KNIHA.otvorena)return KNIHA.zatvor();if($('lupa').open)$('lupa').close();if($('hrac').open)$('hrac').close();const i=parseInt(location.hash.slice(1))-1;if(i>=0&&i<N)chod(i,false,-1,true);else prehlad()});
-function chod(i,hned,k=-1,zHist){if(i<0||i>=N||(i===akt&&!vUvode&&!hned)){if(i===akt&&krok>=0)zastav(-1);return}const z=akt,prvy=vUvode;if(!zHist)try{history[prvy&&!hned?'pushState':'replaceState'](prvy&&!hned?{hora:1}:history.state,'',adresa(i))}catch{}akt=i;krok=k;vUvode=false;zhora=false;popisPohladu();document.body.classList.remove('uvod');ZVUK.na(V[i].id,i,1);
+addEventListener('popstate',()=>{if(KNIHA.otvorena)return MENU.zatvorKnihu();if($('lupa').open)$('lupa').close();if($('hrac').open)$('hrac').close();const i=parseInt(location.hash.slice(1))-1;if(i>=0&&i<N)chod(i,false,-1,true);else{prehlad();MENU.podla()}});
+function chod(i,hned,k=-1,zHist){if(i<0||i>=N||(i===akt&&!vUvode&&!hned)){if(i===akt&&krok>=0)zastav(-1);return}const z=akt,prvy=vUvode;if(MENU.je){MENU.skry();if(!zHist)try{history.pushState({hory:1},'',adresa(-1))}catch{}}if(!zHist)try{history[prvy&&!hned?'pushState':'replaceState'](prvy&&!hned?{hora:1}:history.state,'',adresa(i))}catch{}akt=i;krok=k;vUvode=false;zhora=false;popisPohladu();document.body.classList.remove('uvod');ZVUK.na(V[i].id,i,1);
   $('panel').classList.add('mimo');clearTimeout(casovac);casovac=setTimeout(()=>{vypln();$('panel').classList.remove('mimo')},hned||pokoj?0:prvy?1700:2300);
   if(gl)gl.let(z,i,hned||pokoj,prvy)}
 const vpred=()=>vUvode?chod(0):krok<V[akt].fotky.length-1?zastav(krok+1):chod(akt+1),vzad=()=>krok>=0?zastav(krok-1):akt?chod(akt-1):domov();
@@ -63,7 +63,7 @@ $('start').onclick=()=>chod(0);$('spat').onclick=vzad;$('dalej').onclick=vpred;$
 $('domov').onclick=domov;
 $('pohlad').onclick=()=>{zhora=!zhora;if(zhora&&krok>=0){krok=-1;vypln()}popisPohladu();gl&&gl.pohlad(zhora)};
 $('foto').onclick=()=>{$('velka').src=`foto/${V[akt].fotky[krok].s}-cela.jpg`;$('lupa').showModal()};$('zavri').onclick=()=>$('lupa').close();$('lupa').onclick=e=>{if(e.target===$('lupa'))$('lupa').close()};
-addEventListener('keydown',e=>{if($('lupa').open||$('hrac').open||KNIHA.otvorena||e.target===$('pismo'))return;if(e.key==='Escape')return domov();if(e.key==='ArrowRight'||e.key==='ArrowUp')vpred();if((e.key==='ArrowLeft'||e.key==='ArrowDown')&&!vUvode)vzad()});
+addEventListener('keydown',e=>{if($('lupa').open||$('hrac').open||KNIHA.otvorena||MENU.je||e.target===$('pismo'))return;if(e.key==='Escape')return vUvode?MENU.spat():domov();if(e.key==='ArrowRight'||e.key==='ArrowUp')vpred();if((e.key==='ArrowLeft'||e.key==='ArrowDown')&&!vUvode)vzad()});
 
 /* ---------- list na poslednej hore: ostáva v prehliadači, kým ho sama nepošle ---------- */
 (()=>{const L=T.list,p=$('pismo'),s=$('stav'),b=$('posli'),K='kavove-pohorie-list';
@@ -263,7 +263,8 @@ function svet(){
     if(stare&&pr>stare*.93){kval=Math.min(1,kval/.8);hotovo=true;velkost();return}
     if(pr>.0186&&kval>.62){stare=pr;kval*=.8;velkost()}else stare=0}
   let min=0,start=0,fn=0;
-  function snimka(ms){requestAnimationFrame(snimka);if(window.STOJ){sn=su=0;return}const t=ms/1000,dtS=t-min,dt=Math.min(dtS,.05);min=t;start+=dt;u.uT.value=pokoj?2:t;if(start>2)tempo(dtS);
+  let zahrej=4; // pod menu scéna stojí: nakreslí pár snímok, aby bola pripravená, a potom len po jednej posiela fotky do grafiky
+  function snimka(ms){requestAnimationFrame(snimka);if(window.STOJ){sn=su=0;return}if(MENU.je&&--zahrej<0){sn=su=0;if(fronta.length&&!(++fn%8))r.initTexture(fronta.shift());return}const t=ms/1000,dtS=t-min,dt=Math.min(dtS,.05);min=t;start+=dt;u.uT.value=pokoj?2:t;if(start>2)tempo(dtS);
     if(let_){let_.t+=dt/let_.d;const p=clamp(let_.t),a=let_.a,b=let_.b;
       if(let_.typ==='cesta'){const q=ease(clamp(p/.62));S.x=mix(a.x,b.x,q);S.z=mix(a.z,b.z,q);S.i=mix(a.i,b.i,q);S.v=mix(a.v,0,hl(clamp(p/.42)));
         const hore=hl(clamp(p/.42)),dole=hl(clamp((p-.62)/.38));for(const k of['el','di','ty'])S[k]=mix(mix(a[k],HORE[k],hore),b[k],dole);
@@ -282,8 +283,9 @@ function svet(){
     obl.position.copy(cam.position).setY(0);more.forEach(m=>{m.position.x=S.x;m.position.z=S.z});
     doba(S.i/(N-1),S.v);menovky();r.render(sc,cam);
     if(fronta.length&&!(++fn%3))r.initTexture(fronta.shift())} // fotky idú do grafiky po jednej, nie všetky naraz pri otvorení hory
-  if(!pokoj)vrchy.forEach((v,i)=>v.cakaj=1+i*.13);
-  if(!pokoj){S={...PRE,el:1.5};let_={typ:'uvod',a:{...S},get b(){return PRE},set b(x){},t:-.18,d:3.6}}
+  if(!pokoj&&!MENU.zacalo)vrchy.forEach((v,i)=>v.cakaj=1+i*.13);
+  const usad=()=>{vrchy.forEach(v=>{v.ciel=v.r=1;v.p=v.cakaj=0});azC=az=elC=elP=0;nad=-1;let_=null;Object.assign(S,PRE);posun=0;ukaz=false;$('mapa').classList.remove('vidno')};window.SCENA={usad};
+  if(MENU.zacalo)usad();else if(!pokoj){S={...PRE,el:1.5};let_={typ:'uvod',a:{...S},get b(){return PRE},set b(x){},t:-.18,d:3.6}}
   r.compile(sc,cam);requestAnimationFrame(snimka);
   /* ťahanie otáča, rýchle potiahnutie prstom prejde na ďalší vrchol, ťuknutie vyberie horu alebo kávu */
   const vv=new THREE.Vector3;function trafa(x,y){let b=-1,m=1e9;vrchy[akt].med.forEach((e,k)=>{if(e.s<.3)return;vv.set(pos[akt][0]+e.x,e.y*vrchy[akt].r*AMP+.185*e.s,pos[akt][1]+e.z).project(cam);const d=Math.hypot((vv.x+1)/2*W-x,(1-vv.y)/2*H-y);if(d<m){m=d;b=k}});if(b<0)return b;const v=vrchy[akt].med[b];v.gr.getWorldPosition(vv);return m<Math.max(26,px.value/r.getPixelRatio()*.078*v.s/cam.position.distanceTo(vv)*.95)?b:-1}

@@ -1,0 +1,46 @@
+/* Úvodné menu: dve karty na hnedom pozadí. Vľavo hory, vpravo knižka. */
+#menu,#mObraz{--karta:#ead7af;--pas:clamp(64px,13vh,100px)}
+#menu{position:fixed;inset:0;z-index:2;display:grid;grid-template:minmax(0,min(76vh,44vw,720px))/minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,2.6vw,40px);align-content:center;overflow:hidden;color:var(--pena);
+ background:radial-gradient(circle at 50% 40%,#8a5a3c,#3b2217 75%);padding:16px max(5.5vw,calc(50vw - 700px))}
+body:not(.menu) #menu{visibility:hidden}
+.skryte{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* obe karty: ten istý papier, tenká linka vnútri, nápis na tej istej výške */
+.karta{position:relative;min-width:0;min-height:0;padding:0;border-radius:5px;color:var(--atrament);font-weight:600;font-size:clamp(28px,3vw,42px);line-height:1;transition:opacity .35s}
+.karta b{position:absolute;left:0;right:0;bottom:calc(var(--pas)*.12);height:var(--pas);display:grid;place-items:center;padding:.16em 6px 0;font-weight:600;letter-spacing:-.005em}.karta b br{display:none}
+.karta::before{content:"";position:absolute;inset:0;border-radius:5px;box-shadow:0 14px 34px #1b131070,0 2px 5px #1b131050;transition:box-shadow .35s}
+.karta::after{content:"";position:absolute;inset:clamp(7px,1vw,12px);border:1px solid #7a52384d;border-radius:2px;transition:border-color .35s}
+.karta:hover::before{box-shadow:0 22px 48px #1b131099,0 2px 5px #1b131050}.karta:hover::after{border-color:#7a5238a0}.karta:active::before{box-shadow:0 6px 16px #1b131080}
+#menu .karta:focus-visible{outline-offset:5px}
+/* obrázok hôr leží na celej obrazovke a zmenšený je do karty, zväčšenie preto robí len grafika */
+#mHory{z-index:2}#mObraz{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;z-index:1;pointer-events:none;background:var(--karta);transform-origin:0 0;border-radius:4px;will-change:transform}
+#mObraz[hidden]{display:none}#mObraz.von{visibility:visible}
+#mVnut,#mDych,#mVnut picture{position:absolute;inset:0;display:block;width:100%;height:100%}#mVnut{transform-origin:0 0;will-change:transform}#mVnut img{position:absolute;display:block;max-width:none}
+/* oblaky okolo okienka: farba karty až po okraj, pri zväčšení sa rozostúpia */
+#mClony,#mClony picture,#mClony img{position:absolute;inset:0;display:block;width:100%;height:100%}#mClony{transition:transform .9s cubic-bezier(.3,.6,.3,1)}#mClony img{will-change:transform,opacity}#mClona2{transform:rotate(180deg) scale(1.5);opacity:.4}
+@media(hover:hover){#mHory:hover~#mObraz #mClony{transform:scale(1.07)}}
+#mKniha{background:var(--karta)}
+/* zatvorená knižka: chrbát, doska, listy vpravo a dole */
+#mKn{position:absolute;left:50%;top:42%;width:var(--ks,200px);height:var(--kv,270px);transform:translate(-50%,-50%);perspective:1100px;border-radius:3px 6px 6px 3px;background:repeating-linear-gradient(90deg,#f8efd9 0 3px,#e2d2ae 3px 4px);box-shadow:3px 3px 0 #f6ecd2,5px 5px 0 #cdbb95,6px 6px 0 #6b2a22,14px 20px 26px #4a2d1a80}
+#mDoska{position:absolute;inset:0;background:#6b2a22;color:#fbe6c0;border-radius:.05em .2em .2em .05em;box-shadow:inset .38em 0 #4e1d17,inset .45em 0 #83392f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.38em;padding-left:.38em;font-size:var(--kf,30px);line-height:1;transform-origin:0 50%;transition:transform .5s cubic-bezier(.3,.7,.3,1)}
+#mDoska svg{width:var(--kz,36%);fill:#fbe6c0}
+@media(hover:hover){#mKniha:hover #mDoska{transform:rotateY(-17deg)}}
+.sKnizkou .karta,.sKnizkou #mObraz{opacity:0}#mObraz{transition:opacity .35s}#zvuk{transition:opacity .5s}body:has(#menu.sKnizkou) #zvuk{opacity:0}#menu.sKnizkou .karta,#menu#menu.sKnizkou #mObraz{transition:opacity .55s .28s}#menu.letiKniha #mKn{visibility:hidden}
+/* pod menu je prehľad vypnutý */
+.menu :is(#intro,#mapa,#domov,#pohlad,#panel,#nav,#piesen,#knizka,#doMenu,#vstup){opacity:0!important;visibility:hidden!important;pointer-events:none}
+#piesen,#doMenu{transition:opacity .5s}
+#doMenu{position:fixed;z-index:3;left:var(--hrana);top:max(20px,env(safe-area-inset-top));display:flex;align-items:center;gap:9px}#doMenu svg{width:24px;height:18px;margin-top:-5px;fill:#7a5238}
+body:not(.uvod) #doMenu{opacity:0;visibility:hidden}
+/* knižka vyletí z karty a obal sa otočí doľava cez hory; pozadie zostáva to isté */
+#kniha::backdrop{background:none}#kniha.zMenu{background:none}.zMenu #kTelo{background:none!important;box-shadow:none!important}.zMenu.zav #kObal[hidden]{display:flex}
+.zMenu #kP{box-shadow:0 9px #6b2a22,0 -9px #6b2a22,9px 9px #6b2a22,9px -9px #6b2a22}.zMenu #kL{transform-origin:100% 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 9px #6b2a22,0 -9px #6b2a22,-9px 9px #6b2a22,-9px -9px #6b2a22}
+.zMenu.jedna #kP{box-shadow:0 0 0 4px #6b2a22}
+@media(max-width:820px),(max-height:620px){#doMenu{left:14px;top:max(14px,env(safe-area-inset-top))}}
+@media(max-height:620px) and (min-width:700px){#doMenu{top:10px}}
+/* telefón na výšku: dve vysoké karty vedľa seba */
+@media(max-width:820px) and (orientation:portrait){#menu{grid-template-rows:minmax(0,min(72vh,132vw));gap:12px;padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))}
+ #menu,#mObraz{--pas:78px}.karta b{padding-inline:calc(50% - 2.6em)}.karta b br{display:inline}.karta{font-size:clamp(23px,7vw,40px)}}
+@media(max-height:460px) and (orientation:landscape){#menu{grid-template-rows:minmax(0,1fr);padding:18px max(74px,calc(env(safe-area-inset-right) + 74px))}#menu,#mObraz{--pas:54px}.karta{font-size:27px}}
+/* úzky telefón: tlačidlo Menu stojí nad nadpisom namiesto venovania, to je už v menu */
+@media(max-width:500px){.uvod #piesen{top:max(12px,env(safe-area-inset-top));right:68px;min-height:34px;font-size:17px}#ven{height:43px;visibility:hidden}#doMenu{min-height:34px;font-size:18px;padding:4px 12px 0 10px;top:max(12px,env(safe-area-inset-top))}#doMenu::before{content:"";position:absolute;inset:-10px -10px -6px}#doMenu svg{width:20px;height:15px;margin-top:-4px}}
+/* tablet na výšku */
+@media(min-width:501px) and (max-width:820px) and (orientation:portrait){#menu,#mObraz{--pas:104px}.uvod #piesen{top:17px;right:68px}}

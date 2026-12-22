@@ -3,8 +3,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#14203a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%237a5238' d='M2 27 12 8l5 8 4-6 9 17z'/%3E%3Cpath fill='%23fbf3e6' d='m12 8-4 8 4-2 3 3 2-1z'/%3E%3C/svg%3E"><title>Kávové pohoria</title>
-<link rel="stylesheet" href="lib/pismo.css"><link rel="stylesheet" href="lib/pisma-hor.css"><link rel="stylesheet" href="styl.css"><link rel="stylesheet" href="kniha.css"></head>
-<body class="uvod">
+<link rel="stylesheet" href="lib/pismo.css"><link rel="stylesheet" href="lib/pisma-hor.css"><link rel="stylesheet" href="styl.css"><link rel="stylesheet" href="kniha.css"><link rel="stylesheet" href="menu.css"></head>
+<body class="uvod"><script>/^#(hory$|[1-9])/.test(location.hash)||document.body.classList.add('menu')</script>
 <canvas id="c" aria-hidden="true"></canvas>
 <main id="intro"><p id="ven"></p><h1 id="nad"></h1><p id="uv"></p><button id="start" class="tlac"></button></main>
 <section id="panel" aria-live="polite">
@@ -16,6 +16,13 @@
 <div id="mapa" role="group" aria-label="Všetky hory"></div>
 <button id="domov" class="tlac"><svg viewBox="0 0 30 18" aria-hidden="true"><path d="M0 18 8 4l5 8 5-11 12 17z"/></svg>Všetky hory</button>
 <button id="pohlad" class="tlac"></button>
+<section id="menu" aria-label="Menu" data-potom="lib/three.js data.js lib/pismena.js ozdoby.js mlieko.js navody.js liatie.js kniha.js app.js">
+  <h1 id="mPre" class="skryte"></h1>
+  <button id="mHory" class="karta"><b></b></button>
+  <button id="mKniha" class="karta" aria-label="Ako na to: knižka latte artu"><span id="mKn"><span id="mDoska"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill-rule="evenodd" d="M20 2a18 18 0 1 0 0 36 18 18 0 0 0 0-36zm0 3a15 15 0 1 1 0 30 15 15 0 0 1 0-30z"/><path d="M20 31c-1-4-9-7-9-13 0-6 7-7 9-2 2-5 9-4 9 2 0 6-8 9-9 13z"/></svg></span></span><b><span>Ako <br>na to</span></b></button>
+  <div id="mObraz" aria-hidden="true"><div id="mVnut"><div id="mDych"><picture><source media="(min-aspect-ratio:19/10)" srcset="foto/pohoria-5.webp"><source media="(min-aspect-ratio:7/5)" srcset="foto/pohoria-4.webp"><source media="(min-aspect-ratio:31/50)" srcset="foto/pohoria-3.webp"><img src="foto/pohoria-2.webp" alt=""></picture></div></div><div id="mClony"><picture><source media="(orientation:portrait)" srcset="foto/mraky-v.webp"><img id="mClona2" src="foto/mraky-s.webp" alt=""></picture><picture><source media="(orientation:portrait)" srcset="foto/mraky-v.webp"><img id="mClona" src="foto/mraky-s.webp" alt=""></picture></div></div>
+</section>
+<button id="doMenu" class="tlac"><svg viewBox="0 0 24 18" aria-hidden="true"><path d="M0 0h13v18H0zM16 0h8v18h-8z"/></svg>Menu</button>
 <button id="vstup" hidden><span></span></button>
 <button id="zvuk" class="tlac" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z"/><path class="vlna" d="M16 8.5a5 5 0 0 1 0 7M18.6 5.5a9 9 0 0 1 0 13"/><path class="kriz" d="m16.5 9.5 5 5m0-5-5 5"/></svg></button>
 <button id="piesen"><i aria-hidden="true">♪</i><span></span></button>
@@ -24,5 +31,5 @@
 <dialog id="lupa"><img id="velka" alt="Pôvodná fotka kávy"><button class="tlac" id="zavri">Zavrieť</button></dialog>
 <dialog id="kniha" aria-label="Ako na to, knižka latte artu"><div id="kTelo"><div id="kL"></div><div id="kP"></div><div id="kObal" hidden aria-hidden="true"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill-rule="evenodd" d="M20 2a18 18 0 1 0 0 36 18 18 0 0 0 0-36zm0 3a15 15 0 1 1 0 30 15 15 0 0 1 0-30z"/><path d="M20 31c-1-4-9-7-9-13 0-6 7-7 9-2 2-5 9-4 9 2 0 6-8 9-9 13z"/></svg><span>Ako<br>na to</span></div></div><div id="kLista"><button id="kObsah" class="zal">Obsah</button><span id="kCis" aria-live="polite"></span><button id="kZavri" class="zal">Zavrieť</button><button id="kSpat" class="hrana" aria-label="Predošlá strana"><i aria-hidden="true">←</i></button><button id="kHlav"></button><button id="kDalej" class="hrana" aria-label="Ďalšia strana"><i aria-hidden="true">→</i></button></div></dialog>
 <dialog id="hrac" aria-labelledby="hracN"><p id="hracN"></p><div id="hracV"></div><p id="hracS" role="status"></p><div id="hracT"><a id="hracO" class="tlac" target="_blank" rel="noopener"></a><button class="tlac" id="hracZ">Zavrieť</button></div></dialog>
-<script src="lib/three.js"></script><script src="data.js"></script><script src="texty.js"></script><script src="lib/pismena.js"></script><script src="ozdoby.js"></script><script src="zvuk.js"></script><script src="mlieko.js"></script><script src="navody.js"></script><script src="kniha.js"></script><script src="app.js"></script>
+<script src="texty.js"></script><script src="zvuk.js"></script><script src="menu.js"></script>
 </body></html>

@@ -4,6 +4,8 @@ const e=(z,tr,o={},...d)=>{const x=document.createElement(z);if(tr)x.className=t
 const FARBA=t=>t.hora?SVETY[t.hora].voda:'#7a5238',HORA=t=>t.hora&&TEXTY.vrcholy[t.hora].nazov;
 // ---------- priebeh liatia: každý krok je zoznam pohybov, počíta sa po 1/60 s, preto sa dá skočiť kamkoľvek ----------
 const TIK=1/60;
+// pokyny sú písané pre prst, pri myši sa len vymenia slová
+const MYS=matchMedia('(hover:hover) and (pointer:fine)').matches,SLOVA=[['Polož prst na bodku a drž','Stlač tlačidlo myši na bodke a drž'],['Zdvihni prst a polož ho na ďalšiu bodku','Pusti tlačidlo a stlač ho na ďalšej bodke'],['bez zdvihnutia prsta','bez pustenia tlačidla'],['Potiahni prst','So stlačeným tlačidlom potiahni myš'],['Ťahaj prst','So stlačeným tlačidlom ťahaj myš'],['Kývaj prstom','So stlačeným tlačidlom kývaj'],['Ťukni','Klikni'],['prstom','myšou']],slovom=t=>MYS?SLOVA.reduce((t,[a,b])=>t.replace(a,b),t):t;
 function priebeh(kroky){const M=MLIEKO(),K=kroky.map(k=>{const p=[];k.a.forEach(a=>{p.push({t:'let',d:a.dalej?.02:.45,k:a},a)});p.push({t:'koniec',d:.35});return p});
  const j={x:0,y:-1.25,v:9,prud:0,n:1,uhol:0,nastroj:0};let plno=.12,ki=0,pi=0,c=0,kmit=-1,z=null;
  const zac=a=>a.t==='mix'?[0,-.05]:a.t==='drz'||a.t==='bod'?[a.x,a.y]:a.t==='otoc'?[j.x,Math.min(j.y,-.75)]:a.t==='tah'?a.b[0]:a.t==='vlny'?[a.x0-a.w0,a.y0]:[a.x0,a.y0];
@@ -24,7 +26,7 @@ function priebeh(kroky){const M=MLIEKO(),K=kroky.map(k=>{const p=[];k.a.forEach(
   // aká časť kroku je naliata
   get cast(){const P=K[ki];let a=c*TIK,b=0;P.forEach((q,i)=>{b+=q.d;if(i<pi)a+=q.d});return cl(a/b)},get krok(){return ki},
   // pripraví stav na začiatku kroku k
-  na(k){if(k<ki||(k===ki&&(pi||c))){M.vymaz();Object.assign(j,{x:0,y:-1.25,v:9,prud:0,n:1,uhol:0,nastroj:0});plno=.12;ki=0;pi=c=0}while(ki<k){while(tik());ki++;pi=c=0}},dokonci(){while(tik());}}}
+  na(k,m=0){if(k<ki||(k===ki&&(pi||c))){M.vymaz();Object.assign(j,{x:0,y:-1.25,v:9,prud:0,n:1,uhol:0,nastroj:0});plno=.12;ki=0;pi=c=0}while(ki<k){while(tik());ki++;pi=c=0}while(pi<2*m&&tik());},get pohyb(){return pi>>1},dokonci(){while(tik());}}}
 // ---------- kreslenie šálky pri pohľade zhora ----------
 function salka(g,W,H,M,plno,far,j,opt={}){const R=Math.min(W,H)*(opt.R||.385),cx=W/2-R*.09,cy=H/2+(opt.dy??.025)*H,Rk=R*(.86+.11*plno);g.clearRect(0,0,W,H);
  g.save();g.fillStyle='#2a1a1226';g.beginPath();g.ellipse(cx+R*.05,cy+R*.1,R*1.16,R*1.13,0,0,7);g.fill();
@@ -64,52 +66,69 @@ const kopia=c=>{const k=e('canvas');k.width=c.width;k.height=c.height;k.getConte
 let aktivna=null; // strana, ktorej šálka sa práve hýbe
 function lejStrana(t){const volna=!t.kroky,far=volna?'#e3191f':FARBA(t),c=e('canvas','salka'),ob=e('div','ob',{},c),nad=e('h3','',{'aria-live':'polite'}),txt=e('p','krokText'),pas=e('ol','pas',{'aria-label':'Kroky'}),hraj=e('button','hraj',{type:'button',onclick:()=>prepni()}),ovl=e('div','ovl'),s=e('section','strana leje',{},
   e('header','',{},e('h2','',{text:volna?N.volna.nadpis:t.nazov}),volna?null:e('p','podnadpis',{text:t.uvod})),ob,volna?null:pas,e('div','slovo',{},nad,txt),ovl);if(!volna)ob.append(hraj);
- let P=volna?null:priebeh(t.kroky),g=null,W=0,H=0,hra=false,k=0,zv=0,posl=0,cely=false,prst=volna,M=volna?MLIEKO():null,nizko=true,plno=.4,J={x:.2,y:-1.2,v:6,prud:0,n:0},ziv=false,sm={},hodn=false,caka=0;
+ let P=volna?null:priebeh(t.kroky),g=null,W=0,H=0,hra=false,k=0,zv=0,posl=0,prst=volna,M=volna?MLIEKO():null,nizko=true,plno=.4,J={x:.2,y:-1.2,v:6,prud:0,n:0},ziv=false,sm={},caka=0;const L=volna?null:LIATIE(t.kroky,priebeh);
  function rozmer(){const w=ob.clientWidth,h=ob.clientHeight;if(!w||!h)return;W=w;H=h;c.style.width=w+'px';c.style.height=h+'px';g=platno(c,w,h);kresli()}
  // slabá dráha pohybu; pri skúške prstom celá, v návode len pre práve naliaty krok
  function draha(q,kr,al){g.save();g.setLineDash([1.5,6]);g.lineCap='round';g.lineWidth=2.2;g.strokeStyle='#2a1a12';g.globalAlpha=al;kr.forEach(K=>K.a.forEach(a=>{g.beginPath();const b=(x,y,m)=>g[m?'moveTo':'lineTo'](q.cx+x*q.R,q.cy+y*q.R);if(a.t==='drz')g.arc(q.cx+a.x*q.R,q.cy+a.y*q.R,Math.sqrt(a.A)*q.R*.8,0,7);else if(a.t==='mix')for(let i=0;i<=60;i++){const t=i/60;b(Math.sin(t*PI*5)*.2*(1-t*.5),-.05+Math.cos(t*PI*5)*.2*(1-t*.5),!i)}else if(a.t==='vlny')for(let i=0;i<=a.k*8;i++){const u=i/a.k/8;b(mie(a.x0,a.x1,u)-Math.cos(u*a.k*PI)*mie(a.w0,a.w1,u),mie(a.y0,a.y1,u),!i)}else if(a.t==='tah')for(let i=0;i<=40;i++)b(...P.krivka(a.b,i/40),!i);else if(a.t==='rez'){b(a.x0,a.y0,1);b(a.x1,a.y1)}g.stroke()}));g.restore()}
- // kým sa prst nedotkne šálky, bodka predvádza celú kresbu dookola
- const duch=()=>prst&&!volna&&!ziv&&!M.V.length&&!hodn;let st=[],pauza=0;const stopa=j=>{st.push([j.x,j.y,j.prud]);if(st.length>34)st.shift()};
- function duchTik(){if(pauza>0){pauza--;if(!pauza){P.na(0);st=[]}return}if(!P.tik()){if(P.krok<t.kroky.length-1)P.na(P.krok+1);else{pauza=70;st=[]}}stopa(P.j)}
- function kresli(){if(!g)return;const m=prst?M:P.M,pl=prst?plno:P.plno,j=prst?J:P.j,q=salka(g,W,H,m,pl,far,prst?null:j);s.q=q;const d=duch();
-  if(d){g.save();g.globalAlpha=.38;P.M.kresli(g,q.cx,q.cy,q.R);g.restore();draha(q,t.kroky.slice(1),.5);if(!pokoj&&!pauza)bodka(g,q,P.j,st)}
-  else if(!prst){if(!(cely&&!hra&&k===t.kroky.length-1))draha(q,[t.kroky[k]],.32);kanvica(g,q,j);if(P.cast<1)bodka(g,q,j,st)}
+ // kým je prst hore, bodka dookola predvádza pohyb, ktorý je na rade
+ const PLNA='Šálka je plná. Prepni na Prerezať a potiahni stredom.';let st=[],pauza=0,dk=-1;const stopa=j=>{st.push([j.x,j.y,j.prud]);if(st.length>34)st.shift()},duch=()=>prst&&!volna&&!L.hotovo&&!L.bezi;
+ function duchTik(){const kl=L.k*20+L.i;if(dk!==kl||pauza===1){dk=kl;P.na(L.k,L.i);st=[];pauza=0}if(pauza>0){pauza--;return}if(!P.tik()||P.pohyb!==L.i){pauza=45;st=[];return}stopa(P.j)}
+ // miesto pre prst: krúžok je väčší než bruško prsta, aby ho bolo vidno okolo neho
+ function terc(q){const o=L.ciel();if(!o)return;const X=q.cx+o[0]*q.R,Y=q.cy+o[1]*q.R,p=.5+.5*Math.sin(performance.now()/260),a=L.akcia;g.save();
+  if(a.t==='otoc'){g.strokeStyle=BOD;g.lineWidth=4;g.lineCap='round';g.beginPath();g.arc(X,Y,q.R*.45,-2.6,1.9);g.stroke();const h=1.9,x=X+Math.cos(h)*q.R*.45,y=Y+Math.sin(h)*q.R*.45;g.translate(x,y);g.rotate(h+PI/2);g.fillStyle=BOD;g.beginPath();g.moveTo(14,0);g.lineTo(-4,-10);g.lineTo(-4,10);g.fill();g.restore();return}
+  // šípka na konci čiary; pri kývaní ukazuje, kam ísť najprv
+  if(a.t==='rez'||a.t==='tah'||a.t==='vlny'&&!L.dolu){const A=a.t==='vlny'?L.kmit[0]:a.t==='rez'?[a.x0,a.y0]:L.krivka(a.b,.93),B=a.t==='vlny'?[L.kmit[1][0]+Math.sign(L.kmit[1][0]-A[0])*.12,A[1]]:a.t==='rez'?[a.x1,a.y1]:a.b.at(-1);g.save();g.translate(q.cx+B[0]*q.R,q.cy+B[1]*q.R);g.rotate(Math.atan2(B[1]-A[1],B[0]-A[0]));g.strokeStyle='#fffdf6';g.fillStyle=BOD;g.lineWidth=2;g.beginPath();g.moveTo(9,0);g.lineTo(-6,-8);g.lineTo(-6,8);g.closePath();g.stroke();g.fill();g.restore()}
+  g.lineWidth=5;g.strokeStyle='#fffdf6';g.globalAlpha=.8;g.beginPath();g.arc(X,Y,20+p*5,0,7);g.stroke();g.globalAlpha=1;g.lineWidth=2.5;g.strokeStyle=BOD;g.stroke();if(!L.dolu){g.fillStyle=BOD;g.beginPath();g.arc(X,Y,6,0,7);g.fill();g.strokeStyle='#fffdf6';g.lineWidth=2;g.stroke()}g.restore()}
+ function kresli(){if(!g)return;const ve=prst&&!volna,m=prst?M:P.M,pl=ve?L.plno:prst?plno:P.plno,j=ve?L.j:prst?J:P.j,q=salka(g,W,H,m,pl,far,prst&&volna?null:j);s.q=q;
+  if(ve){if(!L.hotovo){const a=L.akcia;if(a.t==='vlny'){const[A,B]=L.kmit;draha(q,[{a:[{t:'rez',x0:A[0],y0:A[1],x1:B[0],y1:B[1]}]}],.6)}else draha(q,[{a:[a]}],.6);terc(q);if(duch()){if(!pauza&&L.akcia.t!=='otoc')bodka(g,q,P.j,st)}else if(L.dolu||L.j.prud){kanvica(g,q,j);bodka(g,q,j,st)}}pokrok()}
+  else if(!prst){const hot=k===t.kroky.length-1&&P.cast>=1;if(!hot){draha(q,[t.kroky[k]],.32);kanvica(g,q,j)}if(P.cast<1)bodka(g,q,j,st)}
   else if(ziv){kanvica(g,q,j);bodka(g,q,j,st)}
   if(!prst){let w=Math.min(92,W*.27);while(w>56&&Math.hypot(q.cx-2-w,H-2-w*.92-q.cy)<q.R*1.17)w-=2;if(!j.nastroj)zboku(g,2,H-w*.92-2,w,j,pl);pokrok()}}
+ const kr=()=>k;
  // mlieko tečie po čiare od šálky k šálke, na dvojstrane sa podfarbuje aj krok v zozname
- function pokrok(){const u=P.cast,n=t.kroky.length;pas.style.setProperty('--p',Math.max(0,(k-1+u)/n));const o=s.isConnected&&D.querySelector(`.kroky[data-c="${+s.dataset.c+1}"] ol`);if(o)[...o.children].forEach((l,i)=>{l.classList.toggle('ide',i===k);l.style.setProperty('--p',i===k?u:0)})}
- function prepni(){if(prst)return;if(hra||caka){hra=false;clearTimeout(caka);caka=0}else if(P.cast<1){hra=true;spusti()}else if(k<t.kroky.length-1)return skoc(k+1,true);else return skoc(0,true);ovladace()}
- function popis(){s.classList.toggle('prst',prst);if(prst){nad.textContent=volna?'Lej prstom':'Skús to prstom';txt.textContent=volna?N.volna.text:'Bodka ti ukáže cestu, potom ju zopakuj. Nízko kreslíš, vysoko režeš.';pas.hidden=hraj.hidden=true}else{const K=t.kroky[k];nad.textContent=`${k+1}. ${K.nazov}`;txt.textContent=K.text;pas.hidden=hraj.hidden=false;[...pas.children].forEach((l,i)=>{const b=l.firstChild;l.className=i<k?'bol':i===k?'je':'';i===k?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')})}ovladace()}
+ function pokrok(){const ve=prst,k=ve?L.k:kr(),u=ve?L.cast:P.cast,n=t.kroky.length;pas.style.setProperty('--p',Math.max(0,(k-1+u)/n));const o=s.isConnected&&D.querySelector(`.kroky[data-c="${+s.dataset.c+1}"] ol`);if(o)[...o.children].forEach((l,i)=>{l.classList.toggle('ide',i===k);l.style.setProperty('--p',i===k?u:0)})}
+ function prepni(){if(prst)return;if(hra||caka){hra=false;clearTimeout(caka);caka=0}else if(P.cast<1){hra=true;spusti()}else if(k<t.kroky.length-1)return skoc(k+1);else return skoc(0);ovladace()}
+ function popis(){s.classList.toggle('prst',prst);if(volna){nad.textContent=slovom('Lej prstom');txt.textContent=N.volna.text;return ovladace()}
+  const q=prst?L.k:k,K=t.kroky[q];pas.hidden=false;hraj.hidden=prst;if(!prst||!L.hotovo){nad.textContent=`${q+1}. ${K.nazov}`;txt.textContent=prst?slovom(L.pokyn):K.text}[...pas.children].forEach((l,i)=>{const b=l.firstChild;l.className=i<q?'bol':i===q?'je':'';i===q?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')});ovladace()}
  const tl=(text,f,tr='')=>e('button','tl '+tr,{text,onclick:f,type:'button'});
  const IK={hraj:'M9 6l11 7-11 7z',stoj:'M8 6h4v14H8zM15 6h4v14h-4z',znova:'M13.5 5.5V2L8 7l5.5 5V8.5a5.2 5.2 0 1 1-5.2 5.2h-3a8.2 8.2 0 1 0 8.2-8.2z'};
  // hlavná akcia je vždy jedna: na telefóne dole v strede, inde pod šálkou
- function ovladace(){const hl=prst?(volna?['Poslať',posli]:hodn?['Ešte raz',vylej]:['Hotovo',ohodnot]):['Skúsiť prstom',()=>{prst=true;hra=false;cely=false;clearTimeout(caka);caka=0;vylej()}];s.hlavne=hl;const fo=ovl.querySelector(':focus-visible'),fi=fo?[...ovl.querySelectorAll('button')].indexOf(fo):-1;ovl.replaceChildren();
-  if(prst){const a=tl('Nízko',()=>{nizko=true;ovladace()}),b=tl('Vysoko',()=>{nizko=false;ovladace()});a.setAttribute('aria-pressed',nizko);b.setAttribute('aria-pressed',!nizko);ovl.append(e('div','prep',{role:'group','aria-label':'Výška kanvičky'},a,b),tl('Vyliať',vylej));if(!volna)ovl.append(tl('Návod',()=>{prst=false;skoc(0,true)}))}
+ function ovladace(){const hl=prst?(volna?['Poslať',posli]:[L.hotovo?'Ešte raz':'Od začiatku',vylej]):[slovom('Skúsiť prstom'),()=>{prst=true;hra=false;clearTimeout(caka);caka=0;vylej()}];s.hlavne=hl;const fo=ovl.querySelector(':focus-visible'),fi=fo?[...ovl.querySelectorAll('button')].indexOf(fo):-1;ovl.replaceChildren();
+  if(prst&&!volna)ovl.append(tl('Návod',()=>{prst=false;skoc(0)}));else if(prst){const a=tl('Kresliť',()=>rezim(true)),b=tl('Prerezať',()=>rezim(false));a.setAttribute('aria-pressed',nizko);b.setAttribute('aria-pressed',!nizko);ovl.append(e('div','prep',{role:'group','aria-label':'Výška kanvičky'},a,b),tl('Vyliať',vylej))}
   else{const q=hra||caka?'stoj':P.cast<1||k<t.kroky.length-1?'hraj':'znova';if(hraj.dataset.q!==q){hraj.dataset.q=q;hraj.innerHTML=`<svg viewBox="0 0 26 26" aria-hidden="true"><path d="${IK[q]}"/></svg>`;hraj.setAttribute('aria-label',{hraj:'Prehrať',stoj:'Zastaviť',znova:'Prehrať od začiatku'}[q])}}
   ovl.append(tl(hl[0],hl[1],'hl'));if(fo){const b=ovl.querySelectorAll('button');(b[fi]||b[b.length-1]).focus()}if(aktivna===s)hlavne()}
- function skoc(i,vsetko){clearTimeout(caka);caka=0;st=[];k=i;cely=!!vsetko;P.na(k);hra=true;zv=0;popis();if(pokoj){P.dokonci();hra=false;ovladace()}kresli();spusti()}
- function vylej(){hodn=false;M=M||MLIEKO();M.vymaz();plno=.4;ziv=false;sm={};nizko=true;st=[];pauza=0;if(!volna){P.na(pokoj?t.kroky.length-1:0);if(pokoj)P.dokonci()}popis();kresli();if(duch()&&!pokoj)spusti()}
+ // od kroku i hrá všetko až do konca; je to samotný návod, preto beží aj pri obmedzenom pohybe v systéme
+ function skoc(i){clearTimeout(caka);caka=0;st=[];k=i;P.na(k);hra=true;zv=0;popis();kresli();spusti()}
+ function vylej(){ziv=false;sm={};nizko=true;st=[];pauza=0;dk=-1;s.skore=null;if(volna){M.vymaz();plno=.3}else{L.od(0);M=L.M}popis();kresli();spusti()}
+ function odKroku(i){L.od(i);st=[];dk=-1;s.skore=null;popis();kresli();spusti()}
+ // čo je ešte v rade, patrí k predošlému ťahu, preto sa pred zmenou doleje
+ const dolej=()=>{while(sm.rad&&sm.rad.length)prstTik()};
+ function rezim(n){dolej();nizko=n;txt.textContent=n?(plno<1?N.volna.text:PLNA):'Potiahni jedným ťahom stredom zhora až nadol.';ovladace();kresli()}
  // ---- liatie prstom ----
  const kde=v=>{const r=c.getBoundingClientRect(),q=s.q;return[(v.clientX-r.left-q.cx)/q.R,(v.clientY-r.top-q.cy)/q.R]};
- c.addEventListener('pointerdown',v=>{if(!prst||v.isPrimary===false||v.button)return;const[x,y]=kde(v);if(Math.hypot(x,y)>1.05)return;v.preventDefault();c.setPointerCapture(v.pointerId);ziv=true;if(hodn){hodn=false;ovladace()}J={x,y,v:nizko?1:5,prud:nizko?.9:.28,n:0};sm={x,y,px:x,py:y,ox:x,smer:0,w:0,cas:0,nov:true};M.zdvihni();spusti()});
- c.addEventListener('pointermove',v=>{if(ziv){const[x,y]=kde(v),r=Math.hypot(x,y),o=r>.93?.93/r:1;sm.x=x*o;sm.y=y*o}});
- const pusti=()=>{if(ziv){ziv=false;st=[];M.zdvihni();if(duch()&&!pokoj)spusti();if(plno>=1&&nizko&&!volna)txt.textContent='Šálka je plná. Prepni na Vysoko a prerež.';kresli()}};c.addEventListener('pointerup',pusti);c.addEventListener('pointercancel',pusti);
- function prstTik(){const x=mie(sm.px,sm.x,.55),y=mie(sm.py,sm.y,.55),dx=x-sm.px;J.x=x;J.y=y;
-  if(!nizko)M.rez(sm.px,sm.py,x,y,.76,.048);else if(plno<1){const A=.0021;plno+=A*1.05;sm.cas+=TIK;const s1=Math.abs(dx)>.002?Math.sign(dx):sm.smer;
-   if(s1&&sm.smer&&s1!==sm.smer&&Math.abs(sm.px-sm.ox)>.07){sm.w=cl(Math.abs(sm.px-sm.ox)/2,.03,.36);sm.ox=sm.px;sm.cas=0;M.zdvihni()}if(s1)sm.smer=s1;if(sm.cas>.55){sm.w=0;sm.ox=x}
-   if(sm.w)M.nalej(sm.ox+sm.w*sm.smer,y,A,{sirka:sm.w,ty:.0016,crema:.0125});else M.tahaj(sm.px,sm.py,x,y,A,.02,.05)}else{J.prud=0}
+ c.addEventListener('pointerdown',v=>{if(!prst||v.isPrimary===false||v.button)return;const[x,y]=kde(v);if(Math.hypot(x,y)>(volna?1.05:1.35))return;v.preventDefault();c.setPointerCapture(v.pointerId);ziv=true;st=[];if(!volna){L.dole(x,y);return spusti()}dolej();J={x,y,v:nizko?1:5,prud:nizko?.9:.28,n:0};sm={x,y,px:x,py:y,ox:x,smer:0,w:0,cas:0,rad:[]};M.zdvihni();spusti()});
+ c.addEventListener('pointermove',v=>{if(ziv&&v.pointerType==='mouse'&&!(v.buttons&1))return pusti();if(ziv){const[x,y]=kde(v);if(!volna)return L.hyb(x,y);const r=Math.hypot(x,y),o=r>.93?.93/r:1;sm.rad.push([x*o,y*o])}});
+ const pusti=()=>{if(ziv&&!(volna&&sm.koniec)){ziv=false;st=[];if(volna){ziv=!!sm.rad.length;sm.koniec=1;if(!ziv)M.zdvihni()}else L.hore();spusti();kresli()}};c.addEventListener('pointerup',pusti);c.addEventListener('pointercancel',pusti);c.addEventListener('lostpointercapture',pusti);
+ // jeden tik podľa návodu: sleduje, či sa zmenil krok, rada alebo je hotovo
+ let bolo='';function vedTik(){L.tik();if(L.dolu||L.j.prud)stopa(L.j);const n=L.k+(L.hotovo?'h':'')+L.pokyn;if(n!==bolo){bolo=n;if(L.hotovo){popis();ohodnot()}else popis()}}
+ // voľná šálka: jednu bielu bodku širší rez stiahne do srdca, listy reže tenko; každá zmena smeru začne nový list, aj keď sa kýva pomaly
+ function prstTik(){const n=Math.min(Math.max(8,sm.rad.length>>2),sm.rad.length);for(let i=0;i<Math.max(1,n);i++){if(n)[sm.x,sm.y]=sm.rad.shift();prstKrok(1/Math.max(1,n))}if(sm.koniec&&!sm.rad.length){ziv=false;st=[];M.zdvihni()}}
+ function prstKrok(d){const x=mie(sm.px,sm.x,.55),y=mie(sm.py,sm.y,.55),dx=x-sm.px;J.x=x;J.y=y;
+  if(!nizko){const s=M.V.length<3;M.rez(sm.px,sm.py,x,y,s?.75:.8,s?.15:.05)}else if(plno<1){const A=.0016*d;plno+=A*.62;sm.cas+=TIK*d;const s1=Math.abs(dx)>.0015?Math.sign(dx):sm.smer;
+   if(s1&&sm.smer&&s1!==sm.smer&&Math.abs(sm.px-sm.ox)>.055){sm.w=cl(Math.abs(sm.px-sm.ox)/2,.03,.36);sm.ox=sm.px;sm.cas=0;M.zdvihni()}if(s1)sm.smer=s1;if(sm.cas>1.3){sm.w=0;sm.ox=x}
+   if(sm.w)M.nalej(sm.ox+sm.w*sm.smer,y,A,{sirka:sm.w,ty:.0016,crema:.014});else M.tahaj(sm.px,sm.py,x,y,A,.02,.05)}else{J.prud=0;if(!sm.plna){sm.plna=1;txt.textContent=PLNA}}
   sm.px=x;sm.py=y}
  function ohodnot(){const m=e('canvas');m.width=m.height=48;const h=m.getContext('2d',{willReadFrequently:true});M.kresli(h,24,24,24,{kava:'#000',krem:'#000',mlieko:'#fff',tma:'#000'});const A=h.getImageData(0,0,48,48).data,B=obrazky(t).maska.getContext('2d').getImageData(0,0,48,48).data;let na=0,nb=0,best=0;for(let i=0;i<2304;i++){na+=A[i*4]>127;nb+=B[i*4]>127}
   if(na)for(let ox=-6;ox<=6;ox+=2)for(let oy=-6;oy<=6;oy+=2){let p=0;for(let y=6;y<42;y++)for(let x=6;x<42;x++)p+=A[(y*48+x)*4]>127&&B[((y+oy)*48+x+ox)*4]>127;best=Math.max(best,p/(na+nb-p))}
-  nad.textContent=na?'Hotovo':'Zatiaľ čierna káva';txt.textContent=na?N.hodnotenie.find(r=>best>=r[0])[1]:'Polož prst do šálky a lej.';s.skore=best;hodn=na>0;ovladace()}
+  const Q=L.presnost;best*=Q.p;s.skore=best;nad.textContent='Hotovo';txt.textContent=N.hodnotenie.find(r=>best>=r[0])[1]+(best<.72&&Q.rada?' '+slovom(Q.rada):'')}
  function posli(){const v=e('canvas'),h=platno(v,600,600);h.fillStyle='#f6ecd2';h.fillRect(0,0,600,600);const o=h.clearRect;h.clearRect=()=>{};salka(h,600,600,M,1,far,null,{dy:0});h.clearRect=o;v.toBlob(async b=>{const f=new File([b],'kava.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch{}return}const a=e('a','',{href:URL.createObjectURL(b),download:'kava.png'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);txt.textContent='Obrázok je uložený medzi stiahnutými súbormi.'},'image/png')}
  // ---- slučka beží, len keď sa niečo hýbe ----
  let bezi=0;function spusti(){if(!bezi){posl=performance.now();bezi=requestAnimationFrame(sn)}}
- function sn(ms){bezi=0;if(aktivna!==s||!s.isConnected){hra=false;return}zv+=Math.min(.05,(ms-posl)/1000);posl=ms;let n=0;while(zv>=TIK&&n++<4){zv-=TIK;if(prst){if(ziv){prstTik();stopa(J)}else if(duch())duchTik()}else if(hra&&(stopa(P.j),!P.tik())){hra=false;if(cely&&k<t.kroky.length-1)caka=setTimeout(()=>{caka=0;if(cely&&!hra&&!prst&&aktivna===s)skoc(k+1,true)},900);ovladace();break}}kresli();if(prst?ziv||duch()&&!pokoj:hra)bezi=requestAnimationFrame(sn)}
- if(!volna)t.kroky.forEach((K,i)=>pas.append(e('li','',{},e('button','',{type:'button','aria-label':`Krok ${i+1}: ${K.nazov}`,onclick:()=>{prst=false;skoc(i)}},kopia(obrazky(t).o[i])))));
+ function sn(ms){bezi=0;if(aktivna!==s||!s.isConnected){hra=false;return}zv+=Math.min(.05,(ms-posl)/1000);posl=ms;let n=0;while(zv>=TIK&&n++<4){zv-=TIK;if(prst){if(volna){if(ziv){prstTik();stopa(J)}}else{vedTik();if(duch())duchTik()}}else if(hra&&(stopa(P.j),!P.tik())){hra=false;if(k<t.kroky.length-1)caka=setTimeout(()=>{caka=0;if(!hra&&!prst&&aktivna===s)skoc(k+1)},1000);ovladace();break}}kresli();if(prst?volna?ziv:!L.hotovo:hra)bezi=requestAnimationFrame(sn)}
+ if(!volna)t.kroky.forEach((K,i)=>pas.append(e('li','',{},e('button','',{type:'button','aria-label':`Krok ${i+1}: ${K.nazov}`,onclick:()=>prst?odKroku(i):skoc(i)},kopia(obrazky(t).o[i])))));
  c.addEventListener('click',prepni);if(!volna)pas.style.setProperty('--n',t.kroky.length);
  new ResizeObserver(()=>s.isConnected&&(ob.clientWidth!==W||ob.clientHeight!==H)&&rozmer()).observe(ob);
- s.ukaz=()=>{aktivna=s;popis();rozmer();if(!volna&&!prst)skoc(k,cely||k===0);else if(!volna)spusti()};s.rozmer=rozmer;s.skoc=i=>{k=i;prst=cely=false};s.stop=()=>{clearTimeout(caka);caka=0;hra=false;cely=false;ziv=false};s.M=()=>prst?M:P.M;s.prepni=prepni;s.kroku=volna?0:t.kroky.length;s.stav=()=>({k,hra,prst,plno,skore:s.skore,vrstiev:s.M().V.length});if(!volna)P.na(0);popis();return s}
+ s.ukaz=()=>{aktivna=s;popis();rozmer();if(!volna&&!prst)skoc(k);else if(!volna)spusti()};s.rozmer=rozmer;s.skoc=i=>{k=i;prst=false};s.odKroku=odKroku;s.stop=()=>{clearTimeout(caka);caka=0;hra=false;ziv=false};s.M=()=>prst?M:P.M;s.prepni=prepni;s.kroku=volna?0:t.kroky.length;s.liatie=L;s.stav=()=>({k:prst&&!volna?L.k:k,hra,prst,hotovo:prst&&!volna&&L.hotovo,plno:prst&&!volna?L.plno:plno,skore:s.skore,vrstiev:s.M().V.length});if(!volna)P.na(0);popis();return s}
 function krokyStrana(t,i){const s=e('section','strana kroky'),o=e('ol');const O=obrazky(t).o;t.kroky.forEach((K,q)=>o.append(e('li','',{},e('button','',{type:'button','aria-label':`Ukázať krok ${q+1}`,onclick:()=>ukazKrok(i,q)},kopia(O[q]),e('span','',{},e('b','',{text:`${q+1}. ${K.nazov}`}),e('span','co',{text:K.text}))))));
  s.append(e('h3','',{text:'Krok za krokom'}),o,e('h3','',{text:'Keď to nejde'}),e('dl','',{},...t.chyby.flatMap(([a,b])=>[e('dt','',{text:a}),e('dd','',{text:b})])),e('p','tip',{},e('b','',{text:'Tip '}),t.tip));
  if(t.hora)s.append(e('button','naHoru',{type:'button',onclick:()=>zavri(t.hora)},'Tvoje kávy na hore ',e('em','',{text:HORA(t)})));return s}
@@ -151,7 +170,7 @@ function zavri(h){if(zavriem)return;zavriem=true;ciel=h||null;if(history.state&&
 D.addEventListener('cancel',v=>{v.preventDefault();zavri()});D.addEventListener('close',()=>otvorena&&!D.open&&zavri());
 // fokus po otvorení drží sama knižka, nie záložka Obsah
 D.tabIndex=-1;D.style.outline='none';$('knizka').onclick=otvor;$('kZavri').onclick=()=>zavri();$('kSpat').onclick=()=>krokom(-1);$('kDalej').onclick=()=>krokom(1);$('kObsah').onclick=()=>chodNa(1);
-document.addEventListener('keydown',v=>{if(!otvorena||v.metaKey||v.ctrlKey||v.altKey)return;const a=aktivna,x=v.key;if(v.repeat&&(listuje||x===' '||+x>0)){if(!v.target.closest('button,a'))v.preventDefault();return}if(x==='ArrowRight'||x==='PageDown')krokom(1);else if(x==='ArrowLeft'||x==='PageUp')krokom(-1);else if(x==='Home')chodNa(1);else if(x===' '&&a&&a.kroku&&!a.stav().prst&&!v.target.closest('button,a'))a.prepni();else if(a&&+x>0&&+x<=a.kroku){a.skoc(+x-1);a.ukaz()}else return;v.preventDefault()});
+document.addEventListener('keydown',v=>{if(!otvorena||v.metaKey||v.ctrlKey||v.altKey)return;const a=aktivna,x=v.key;if(v.repeat&&(listuje||x===' '||+x>0)){if(!v.target.closest('button,a'))v.preventDefault();return}if(x==='ArrowRight'||x==='PageDown')krokom(1);else if(x==='ArrowLeft'||x==='PageUp')krokom(-1);else if(x==='Home')chodNa(1);else if(x===' '&&a&&a.kroku&&!a.stav().prst&&!v.target.closest('button,a'))a.prepni();else if(a&&+x>0&&+x<=a.kroku){if(a.stav().prst)a.odKroku(+x-1);else{a.skoc(+x-1);a.ukaz()}}else return;v.preventDefault()});
 // po kliknutí myšou tlačidlo nedrží fokus, aby medzerník ďalej púšťal a zastavoval liatie
 D.addEventListener('click',v=>{const b=v.detail&&v.target.closest('button');if(b)b.blur()});
 let tx=null;kn.addEventListener('pointerdown',v=>{tx=v.pointerType==='touch'&&!(aktivna&&aktivna.stav().prst&&v.target.closest('canvas'))?[v.clientX,v.clientY]:null});kn.addEventListener('pointerup',v=>{if(!tx)return;const dx=v.clientX-tx[0],dy=v.clientY-tx[1];tx=null;if(Math.abs(dx)>55&&Math.abs(dx)>1.6*Math.abs(dy))krokom(dx<0?1:-1)});kn.addEventListener('pointercancel',()=>tx=null);
