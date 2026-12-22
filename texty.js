@@ -1,13 +1,13 @@
 // TU PÍŠEŠ SVOJE TEXTY. Uprav len to, čo je medzi `spätnými apostrofmi`, ulož a obnov stránku.
 window.TEXTY = {
-  nadpis: `Kávové pohorie`,
+  nadpis: `Kávové pohoria`,
   venovanie: `Pre Elču`,
-  uvod: `Hory z tvojich vlastných káv.`,
+  uvod: `Hory z tvojich vlastných káv. Ťukni na horu.`,
   tlacidlo: `Vyraziť`,
 
-  // Posledná hora: sem môže Elča sama niečo napísať.
+  // Posledná hora: sem Elča napíše, kam pôjdete, a pošle ti to.
   list: {
-    vyzva: `Sem môžeš niečo napísať`,
+    vyzva: `Kam pôjdeme? Napíš a pošli mi.`,
     poslat: `Poslať`,
     sukromie: `Text ostáva len v tomto prehliadači. Nikto ho neuvidí, kým ho nepošleš.`,
     neulozene: `Text sa tu nedá uložiť. Pošli ho skôr, než stránku zavrieš.`,
@@ -21,10 +21,11 @@ window.TEXTY = {
     tulipan: { nazov: `Tulipánový štít`,  typ: `tulipán`,               znacka: `tulipan` },
     vrstvy:  { nazov: `Vrstevnica`,       typ: `viacvrstvový tulipán`,  znacka: `tulipan` },
     vlny:    { nazov: `Vejárová stena`,   typ: `vlnité srdce`,          znacka: `rozeta` },
-    srdce:   { nazov: `Srdcovka`,         typ: `srdce`,                 znacka: `srdce` },
+    srdce:   { nazov: `srdcøvka`,         typ: `srdce`,                 znacka: `srdce` },
     kridla:  { nazov: `Okrídlený vrch`,   typ: `tulipán s krídlami`,    znacka: `tulipan` },
     rozeta:  { nazov: `Papradie`,         typ: `rozeta`,                znacka: `rozeta` },
     labut:   { nazov: `Labutí štít`,      typ: `labuť`,                 znacka: `labut` },
-    nas:     { nazov: `Sem ideme spolu na kávu`, typ: ``,               znacka: `srdce` },
+    // nahlad = čo je na úvode namiesto názvu; názov sa ukáže až po otvorení hory
+    nas:     { nahlad: `?`, nazov: `A akú kávu urobíš mne?`, typ: ``,               znacka: `srdce` },
   },
 };

@@ -2,8 +2,8 @@
 <html lang="sk"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#14203a">
-<title>Kávové pohorie</title>
-<link rel="stylesheet" href="lib/pismo.css"><link rel="stylesheet" href="styl.css"></head>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%237a5238' d='M2 27 12 8l5 8 4-6 9 17z'/%3E%3Cpath fill='%23fbf3e6' d='m12 8-4 8 4-2 3 3 2-1z'/%3E%3C/svg%3E"><title>Kávové pohoria</title>
+<link rel="stylesheet" href="lib/pismo.css"><link rel="stylesheet" href="lib/pisma-hor.css"><link rel="stylesheet" href="styl.css"></head>
 <body class="uvod">
 <canvas id="c" aria-hidden="true"></canvas>
 <main id="intro"><p id="ven"></p><h1 id="nad"></h1><p id="uv"></p><button id="start" class="tlac"></button></main>
@@ -13,8 +13,10 @@
     <div id="obsah"><button id="foto"><img id="img" alt="Fotka kávy"></button><div id="slova"><p id="datum"></p><button id="hore" class="tlac">Vyraziť hore</button></div></div>
     <form id="list" hidden><label for="pismo"></label><textarea id="pismo" rows="5" maxlength="4000" aria-describedby="stav"></textarea><p id="stav" role="status"></p><button class="tlac" id="posli"></button></form></div>
 </section>
+<div id="mapa" role="group" aria-label="Všetky hory"></div>
+<button id="domov" class="tlac"><svg viewBox="0 0 30 18" aria-hidden="true"><path d="M0 18 8 4l5 8 5-11 12 17z"/></svg>Všetky hory</button>
 <button id="pohlad" class="tlac"></button>
 <nav id="nav" aria-label="Vrcholy"><button id="spat" aria-label="Predošlý vrchol">←</button><div id="profil"></div><button id="dalej" aria-label="Ďalší vrchol">→</button></nav>
 <dialog id="lupa"><img id="velka" alt="Pôvodná fotka kávy"><button class="tlac" id="zavri">Zavrieť</button></dialog>
-<script src="lib/three.js"></script><script src="data.js"></script><script src="texty.js"></script><script src="app.js"></script>
+<script src="lib/three.js"></script><script src="data.js"></script><script src="texty.js"></script><script src="lib/pismena.js"></script><script src="ozdoby.js"></script><script src="app.js"></script>
 </body></html>

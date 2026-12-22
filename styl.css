@@ -61,4 +61,36 @@ body:not(.uvod) #intro{opacity:0;visibility:hidden;transition:opacity .7s,visibi
  #pohlad{right:14px;top:max(14px,env(safe-area-inset-top))}
 }
 @media(max-height:620px) and (min-width:700px){#panel{right:auto;width:350px;top:10px;bottom:auto;padding:0;left:14px}#nav{left:378px}#foto{width:96px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---------- prehľad všetkých hôr ---------- */
+#mapa{position:fixed;left:0;top:0;width:0;height:0;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+.uvod #mapa.vidno{opacity:1;visibility:visible;transition:opacity .7s}
+#mapa button{position:absolute;left:0;top:0;padding:0;pointer-events:none;will-change:transform}
+#mapa button:focus-visible{outline:none}#mapa button:focus-visible text{stroke:#ffd27a}
+#mapa svg{display:block;overflow:visible;transform-origin:50% 82%;transition:transform .35s cubic-bezier(.3,1.9,.5,1);filter:drop-shadow(0 2px 3px #3a1c1480)}
+#mapa text{fill:currentColor;stroke:#fff8ea;stroke-width:.085px;paint-order:stroke;stroke-linejoin:round;pointer-events:auto;cursor:pointer}
+#mapa .nad svg{transform:scale(1.09) rotate(-2deg)}
+.vidno button{animation:vyskoc .55s cubic-bezier(.3,1.6,.5,1) backwards;animation-delay:calc(var(--i)*70ms)}
+@keyframes vyskoc{from{opacity:0;scale:.6}}
+#tabula h2{padding-top:3px;line-height:1.14}#typ{margin-top:5px}
+#domov{position:fixed;left:var(--hrana);top:max(20px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px;transition:opacity .5s}
+#domov svg{width:26px;height:16px;fill:#7a5238;margin-top:-5px}
+.uvod #domov{opacity:0;visibility:hidden}
+@media(max-width:820px),(max-height:620px){#domov{left:14px;top:max(14px,env(safe-area-inset-top))}
+ #intro{padding:max(22px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom))}#intro h1{font-size:clamp(38px,12.6vmin,72px)}#ven{font-size:22px}#uv{font-size:19px;margin-bottom:10px}#start{min-height:50px;font-size:22px}}
+@media(max-width:359px){#domov,#pohlad{font-size:17px;padding-inline:12px}}
+@media(max-height:620px) and (min-width:700px){#domov{left:378px;top:10px}#pohlad{top:10px}#uv{margin-bottom:6px}#start{min-height:42px;font-size:20px}}
+.gl3 #mapa svg{filter:none}.gl3 #mapa text{fill:none;stroke:none;pointer-events:all}
+/* Srdcovka: čierna tabuľa, úzke rozostúpené písmo */
+[data-svet=srdce] #tabula{background:#0d0a0b;color:#fff;box-shadow:inset 0 -5px #e3191f}[data-svet=srdce] #tabula h2{font-weight:400;letter-spacing:.16em;line-height:1}
+/* telefón s lištami prehliadača: text a tlačidlo vedľa seba, aby hory boli čo najväčšie */
+@media(max-width:500px) and (max-height:760px){#intro{display:grid;grid-template:auto auto 1fr auto/1fr auto;align-items:end;column-gap:14px;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+ #ven,#intro h1{grid-column:1/-1}#ven{font-size:19px;line-height:1.1}#intro h1{font-size:clamp(36px,11.6vmin,48px)}#uv{grid-area:4/1;text-align:left;margin:0;line-height:1.2;text-wrap:balance;align-self:center}#start{grid-area:4/2;padding-inline:26px}}
+/* posledná hora na telefóne: názov nesie 3D tabuľa, miesto dostane políčko */
+@media(max-width:820px) and (orientation:portrait){.gl3[data-svet=nas] #tabula{position:absolute;opacity:0;pointer-events:none;height:1px;min-height:0;overflow:hidden}[data-svet=nas]:not(.uvod) #pohlad{visibility:hidden}[data-svet=nas] #telo{border-radius:4px}}
+/* tabuľa hory: veľký názov, pod ním značka a kresba */
+#tabula{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:12px 44px 10px 18px}#tabula>div{display:contents}#tabula h2{grid-column:1/-1;grid-row:1;width:max-content;max-width:100%;line-height:1.12;padding-top:4px}
+#znak{grid-area:2/1;width:22px;height:22px;margin:-3px 0 0}#typ{grid-area:2/2;margin:0;font-size:20px}
+[data-svet=nas] #tabula{grid-template-columns:auto}[data-svet=nas] #znak{display:none}
+@media(max-width:820px),(max-height:620px){#tabula{padding:8px 42px 7px 14px}#typ{font-size:18px}}
+[data-svet=nas] #tabula h2{width:auto}[data-svet=vsrdci] #tabula h2{line-height:1.36;padding-bottom:.2em}
