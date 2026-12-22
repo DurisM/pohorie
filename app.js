@@ -63,7 +63,7 @@ $('start').onclick=()=>chod(0);$('spat').onclick=vzad;$('dalej').onclick=vpred;$
 $('domov').onclick=domov;
 $('pohlad').onclick=()=>{zhora=!zhora;if(zhora&&krok>=0){krok=-1;vypln()}popisPohladu();gl&&gl.pohlad(zhora)};
 $('foto').onclick=()=>{$('velka').src=`foto/${V[akt].fotky[krok].s}-cela.jpg`;$('lupa').showModal()};$('zavri').onclick=()=>$('lupa').close();$('lupa').onclick=e=>{if(e.target===$('lupa'))$('lupa').close()};
-addEventListener('keydown',e=>{if($('lupa').open||$('hrac').open||KNIHA.otvorena||MENU.je||e.target===$('pismo'))return;if(e.key==='Escape')return vUvode?MENU.spat():domov();if(e.key==='ArrowRight'||e.key==='ArrowUp')vpred();if((e.key==='ArrowLeft'||e.key==='ArrowDown')&&!vUvode)vzad()});
+addEventListener('keydown',e=>{if($('lupa').open||$('hrac').open||$('sprievodca').open||KNIHA.otvorena||MENU.je||e.target===$('pismo'))return;if(e.key==='Escape')return vUvode?MENU.spat():domov();if(e.key==='ArrowRight'||e.key==='ArrowUp')vpred();if((e.key==='ArrowLeft'||e.key==='ArrowDown')&&!vUvode)vzad()});
 
 /* ---------- list na poslednej hore: ostáva v prehliadači, kým ho sama nepošle ---------- */
 (()=>{const L=T.list,p=$('pismo'),s=$('stav'),b=$('posli'),K='kavove-pohorie-list';

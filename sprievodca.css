@@ -1,0 +1,23 @@
+/* okienko s vysvetlením a malé tlačidlo, ktoré ho znova otvorí */
+#pomoc{position:fixed;z-index:3;left:calc(var(--hrana) + 128px);top:max(20px,env(safe-area-inset-top));width:46px;height:46px;border-radius:50%;background:var(--tabula);display:grid;place-items:center}#pomoc:hover{background:#fff}#pomoc svg{width:26px;height:26px;fill:#7a5238}
+#pomoc::before{content:"";position:absolute;inset:-6px}
+body:not(.uvod) #pomoc,.menu #pomoc{opacity:0;visibility:hidden;pointer-events:none}#pomoc{transition:opacity .5s}
+#sprievodca{margin:auto;border:0;padding:0;width:min(92vw,520px);max-width:none;max-height:min(92dvh,720px);background:#f6ecd2;color:var(--atrament);border-radius:6px;box-shadow:0 24px 70px #1b1310a0;overflow:hidden}
+#sprievodca[open]{display:flex;flex-direction:column;animation:sPrid .45s cubic-bezier(.2,.8,.3,1)}@keyframes sPrid{from{opacity:0;transform:translateY(26px)}}
+#sprievodca::backdrop{background:#1b131094}#sprievodca::after{content:"";position:absolute;inset:8px;border:1px solid #7a523840;border-radius:3px;pointer-events:none}
+#sK{display:flex;flex:1 1 auto;min-height:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain}#sK::-webkit-scrollbar{display:none}
+#sK section{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:30px 32px 10px}
+#sK h2{font-weight:600;font-size:34px;line-height:1;letter-spacing:-.01em;text-wrap:balance}#sK p{font-size:20px;line-height:1.25;margin-top:10px;text-wrap:pretty}
+#sK ul{list-style:none;padding:0;margin-top:18px;display:grid;gap:14px}#sK li{display:grid;grid-template-columns:54px 1fr;gap:15px;align-items:center;font-size:20px;line-height:1.22}#sK li b{font-weight:600}#sK span{text-wrap:pretty}
+#sK i{width:54px;height:54px;border-radius:50%;background:#ead7af;display:grid;place-items:center;overflow:hidden}#sK i svg{width:32px;height:32px}#sK i.kava{background:none;overflow:visible}#sK canvas{width:62px;height:62px;margin:-4px}
+#sK .p{fill:#7a5238}#sK .b{fill:#fffaf0}#sK .r{fill:#c43c2c}#sK .c{fill:none;stroke:#7a5238;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
+#sD{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;padding:12px 26px 26px 32px}#sX{justify-self:start;min-height:48px;padding:4px 10px 0 0;font-size:19px;color:#7a5238}#sX:hover{color:var(--atrament)}
+#sH{justify-self:end;min-height:48px;padding:5px 24px 0;border-radius:4px;background:#6b2a22;color:#fbe6c0;font-weight:600;font-size:21px;line-height:1;white-space:nowrap}#sH:hover{background:#83392f}#sprievodca :focus-visible{outline-color:#c98a2b}
+#sB{display:flex;gap:9px}#sB i{width:9px;height:9px;border-radius:50%;background:#7a523850;transition:background .25s,transform .25s}#sB .je{background:#6b2a22;transform:scale(1.25)}
+@media(max-width:820px),(max-height:620px){#pomoc{left:calc(14px + 128px);top:max(14px,env(safe-area-inset-top))}}
+@media(max-height:620px) and (min-width:700px){#pomoc{top:10px}}
+@media(max-width:500px){#pomoc{left:14px;top:calc(max(12px,env(safe-area-inset-top)) + 84px);width:34px;height:34px}#pomoc svg{width:20px;height:20px}
+ #sK section{padding:26px 24px 6px}#sK h2{font-size:30px}#sK p,#sK li{font-size:18.5px}#sK li{grid-template-columns:48px 1fr;gap:13px}#sK i{width:48px;height:48px}#sK canvas{width:56px;height:56px}#sD{padding:10px 20px 22px 24px}#sH{padding-inline:18px}}
+@media(max-width:350px){#sK section{padding:22px 20px 4px}#sK h2{font-size:27px}#sK p,#sK li{font-size:17px;line-height:1.16}#sK ul{gap:9px;margin-top:12px}#sD{padding-bottom:18px}}
+@media(max-height:460px){#sprievodca{width:min(86vw,700px)}#sK section{padding:20px 28px 4px}#sK h2{font-size:26px}#sK p{font-size:17px;margin-top:5px}#sK ul{grid-template-columns:1fr 1fr;gap:9px 20px;margin-top:11px}#sK li{font-size:16.5px;line-height:1.14;grid-template-columns:42px 1fr;gap:11px}#sK i{width:42px;height:42px}#sK i svg{width:25px;height:25px}#sK canvas{width:48px;height:48px;margin:-3px}#sD{padding:4px 24px 16px 28px}#sH,#sX{min-height:42px}}
+@media(prefers-reduced-motion:reduce){#sprievodca[open]{animation:none}}

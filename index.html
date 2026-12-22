@@ -3,8 +3,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#14203a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%237a5238' d='M2 27 12 8l5 8 4-6 9 17z'/%3E%3Cpath fill='%23fbf3e6' d='m12 8-4 8 4-2 3 3 2-1z'/%3E%3C/svg%3E"><title>Kávové pohoria</title>
-<link rel="stylesheet" href="lib/pismo.css"><link rel="stylesheet" href="lib/pisma-hor.css"><link rel="stylesheet" href="styl.css"><link rel="stylesheet" href="kniha.css"><link rel="stylesheet" href="menu.css"></head>
-<body class="uvod"><script>/^#(hory$|[1-9])/.test(location.hash)||document.body.classList.add('menu')</script>
+<link rel="stylesheet" href="lib/pismo.css"><link rel="stylesheet" href="lib/pisma-hor.css"><link rel="stylesheet" href="styl.css"><link rel="stylesheet" href="kniha.css"><link rel="stylesheet" href="menu.css"><link rel="stylesheet" href="sprievodca.css"><link rel="stylesheet" href="zamok.css"><link rel="preload" as="script" href="zvuk.js"><link rel="preload" as="script" href="menu.js"></head>
+<body class="uvod zamknute"><script>/^#(hory$|[1-9])/.test(location.hash)||document.body.classList.add('menu')</script>
 <canvas id="c" aria-hidden="true"></canvas>
 <main id="intro"><p id="ven"></p><h1 id="nad"></h1><p id="uv"></p><button id="start" class="tlac"></button></main>
 <section id="panel" aria-live="polite">
@@ -16,13 +16,14 @@
 <div id="mapa" role="group" aria-label="Všetky hory"></div>
 <button id="domov" class="tlac"><svg viewBox="0 0 30 18" aria-hidden="true"><path d="M0 18 8 4l5 8 5-11 12 17z"/></svg>Všetky hory</button>
 <button id="pohlad" class="tlac"></button>
-<section id="menu" aria-label="Menu" data-potom="lib/three.js data.js lib/pismena.js ozdoby.js mlieko.js navody.js liatie.js kniha.js app.js">
+<section id="menu" aria-label="Menu" data-potom="lib/three.js data.js lib/pismena.js ozdoby.js mlieko.js navody.js liatie.js kniha.js app.js sprievodca.js">
   <h1 id="mPre" class="skryte"></h1>
   <button id="mHory" class="karta"><b></b></button>
   <button id="mKniha" class="karta" aria-label="Ako na to: knižka latte artu"><span id="mKn"><span id="mDoska"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill-rule="evenodd" d="M20 2a18 18 0 1 0 0 36 18 18 0 0 0 0-36zm0 3a15 15 0 1 1 0 30 15 15 0 0 1 0-30z"/><path d="M20 31c-1-4-9-7-9-13 0-6 7-7 9-2 2-5 9-4 9 2 0 6-8 9-9 13z"/></svg></span></span><b><span>Ako <br>na to</span></b></button>
   <div id="mObraz" aria-hidden="true"><div id="mVnut"><div id="mDych"><picture><source media="(min-aspect-ratio:19/10)" srcset="foto/pohoria-5.webp"><source media="(min-aspect-ratio:7/5)" srcset="foto/pohoria-4.webp"><source media="(min-aspect-ratio:31/50)" srcset="foto/pohoria-3.webp"><img src="foto/pohoria-2.webp" alt=""></picture></div></div><div id="mClony"><picture><source media="(orientation:portrait)" srcset="foto/mraky-v.webp"><img id="mClona2" src="foto/mraky-s.webp" alt=""></picture><picture><source media="(orientation:portrait)" srcset="foto/mraky-v.webp"><img id="mClona" src="foto/mraky-s.webp" alt=""></picture></div></div>
 </section>
 <button id="doMenu" class="tlac"><svg viewBox="0 0 24 18" aria-hidden="true"><path d="M0 0h13v18H0zM16 0h8v18h-8z"/></svg>Menu</button>
+<button id="pomoc"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="1.9"/><path d="M9.2 10.2h4.3v7h1.9v2.1H8.9v-2.1h2v-4.9H9.2z"/></svg></button>
 <button id="vstup" hidden><span></span></button>
 <button id="zvuk" class="tlac" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z"/><path class="vlna" d="M16 8.5a5 5 0 0 1 0 7M18.6 5.5a9 9 0 0 1 0 13"/><path class="kriz" d="m16.5 9.5 5 5m0-5-5 5"/></svg></button>
 <button id="piesen"><i aria-hidden="true">♪</i><span></span></button>
@@ -30,6 +31,14 @@
 <nav id="nav" aria-label="Vrcholy"><button id="spat" aria-label="Predošlý vrchol">←</button><div id="profil"></div><button id="dalej" aria-label="Ďalší vrchol">→</button></nav>
 <dialog id="lupa"><img id="velka" alt="Pôvodná fotka kávy"><button class="tlac" id="zavri">Zavrieť</button></dialog>
 <dialog id="kniha" aria-label="Ako na to, knižka latte artu"><div id="kTelo"><div id="kL"></div><div id="kP"></div><div id="kObal" hidden aria-hidden="true"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill-rule="evenodd" d="M20 2a18 18 0 1 0 0 36 18 18 0 0 0 0-36zm0 3a15 15 0 1 1 0 30 15 15 0 0 1 0-30z"/><path d="M20 31c-1-4-9-7-9-13 0-6 7-7 9-2 2-5 9-4 9 2 0 6-8 9-9 13z"/></svg><span>Ako<br>na to</span></div></div><div id="kLista"><button id="kObsah" class="zal">Obsah</button><span id="kCis" aria-live="polite"></span><button id="kZavri" class="zal">Zavrieť</button><button id="kSpat" class="hrana" aria-label="Predošlá strana"><i aria-hidden="true">←</i></button><button id="kHlav"></button><button id="kDalej" class="hrana" aria-label="Ďalšia strana"><i aria-hidden="true">→</i></button></div></dialog>
+<dialog id="sprievodca"><div id="sK"></div><div id="sD"><button id="sX"></button><span id="sB" aria-hidden="true"></span><button id="sH"></button></div></dialog>
 <dialog id="hrac" aria-labelledby="hracN"><p id="hracN"></p><div id="hracV"></div><p id="hracS" role="status"></p><div id="hracT"><a id="hracO" class="tlac" target="_blank" rel="noopener"></a><button class="tlac" id="hracZ">Zavrieť</button></div></dialog>
-<script src="texty.js"></script><script src="zvuk.js"></script><script src="menu.js"></script>
+<section id="zamok" hidden><h1 id="zNad"></h1>
+  <div id="zSalka"><svg viewBox="0 0 400 400" aria-hidden="true"><defs><radialGradient id="zK" cx=".42" cy=".36" r=".75"><stop offset="0" stop-color="#7a4526"/><stop offset=".62" stop-color="#542b17"/><stop offset="1" stop-color="#3a1c10"/></radialGradient></defs>
+    <circle class="tien" cx="200" cy="212" r="186"/><circle fill="#ead7af" cx="200" cy="200" r="190"/><circle fill="none" stroke="#7a523838" stroke-width="1.5" cx="200" cy="200" r="178"/>
+    <path fill="none" stroke="#6b2a22" stroke-width="22" stroke-linecap="round" d="m309 309 42 42"/><circle fill="#6b2a22" cx="200" cy="200" r="161"/><circle fill="#fbf3e6" cx="200" cy="200" r="154"/><circle fill="url(#zK)" cx="200" cy="200" r="144"/>
+    <circle id="zPena" cx="200" cy="200" r="144"/><circle fill="none" stroke="#c98a5455" stroke-width="5" cx="200" cy="200" r="134"/><circle id="zKruh" pathLength="100" cx="200" cy="200" r="134" transform="rotate(-90 200 200)"/></svg>
+    <div id="zHod" role="timer"><p id="zDni"></p><div id="zCas"><span><b></b><small></small></span><span><b></b><small></small></span><span><b></b><small></small></span></div></div><button id="zVstup" hidden></button></div>
+  <p id="zText" role="status"></p></section>
+<script src="texty.js"></script><script src="zamok.js"></script>
 </body></html>
