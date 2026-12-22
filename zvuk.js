@@ -35,6 +35,8 @@ function zavan(t,smer){const s=C.createBufferSource(),f=C.createBiquadFilter(),g
 const ton=i=>587.33*2**(STUPNE[Math.max(0,i)%9]/12);
 function na(id,i,smer){const zmena=ciel!==id;ciel=id;popis();if(id!=='uvod')$('vstup').hidden=true;if(!bezi())return;if(zmena&&gesto){const t=C.currentTime+.01;cink(ton(i),t);cink(ton(i)*(smer>0?1.5:.75),t+.09,.7);zavan(t,smer)}hudba()}
 function tuk(i,k){if(bezi())cink(ton(i)*2**(STUPNE[Math.max(0,k+1)%9]/12),C.currentTime+.005,.45)}
+// prevrátenie listu
+function list(){if(!bezi())return;const t=C.currentTime,s=C.createBufferSource(),f=C.createBiquadFilter(),g=C.createGain();s.buffer=sum;f.type='bandpass';f.Q.value=.7;f.frequency.setValueAtTime(1400,t);f.frequency.exponentialRampToValueAtTime(4200,t+.28);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.12);g.gain.exponentialRampToValueAtTime(.001,t+.42);s.connect(f).connect(g).connect(efekty);s.start(t,Math.random());s.stop(t+.45)}
 // --- pesnička v oficiálnom prehrávači ---
 let yt,ytApi,ytCas;const api=()=>ytApi||(ytApi=new Promise((ok,zle)=>{if(window.YT&&YT.Player)return ok();window.onYouTubeIframeAPIReady=ok;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{ytApi=null;zle()};document.head.append(s)}));
 const nejde=()=>{$('hracS').textContent=T.nejde};
@@ -50,4 +52,4 @@ $('zvuk').onclick=()=>{ticho=C&&!gesto&&!hralo?false:!ticho;gesto=true;if(!C)spu
 const prve=e=>{if(e.target.closest&&e.target.closest('#zvuk,#hrac'))return;if(!C)spusti();if(!C||ticho)return;if(!gesto){gesto=true;setTimeout(stav,30)}if(C.state!=='running'&&!vPrehravaci)C.resume().catch(()=>{})};
 for(const u of['pointerup','touchend','click','keydown'])addEventListener(u,prve,{capture:true,passive:true});
 document.addEventListener('visibilitychange',stav);addEventListener('pagehide',()=>C&&C.suspend().catch(()=>{}));
-spusti();popis();return{na,tuk,get stav(){return{ciel,hra:hra&&hra.id,gesto,hralo,uroven:hra?uroven(hra):0,ctx:C&&C.state,ticho,hlasitost:hlavny&&hlavny.gain.value,pamat:[...pamat.keys()]}},get C(){return C},get hlavny(){return hlavny}}})();
+spusti();popis();return{na,tuk,list,get stav(){return{ciel,hra:hra&&hra.id,gesto,hralo,uroven:hra?uroven(hra):0,ctx:C&&C.state,ticho,hlasitost:hlavny&&hlavny.gain.value,pamat:[...pamat.keys()]}},get C(){return C},get hlavny(){return hlavny}}})();
