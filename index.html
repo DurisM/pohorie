@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="sk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#14203a">
+<title>Kávové pohorie</title>
+<link rel="stylesheet" href="lib/pismo.css"><link rel="stylesheet" href="styl.css"></head>
+<body class="uvod">
+<canvas id="c" aria-hidden="true"></canvas>
+<main id="intro"><p id="ven"></p><h1 id="nad"></h1><p id="uv"></p><button id="start" class="tlac"></button></main>
+<section id="panel" aria-live="polite">
+  <div id="tabula"><i id="znak"></i><div><h2 id="nazov"></h2><p id="typ"></p></div></div>
+  <div id="telo"><div id="cesta" role="group" aria-label="Kávy na ceste, od najstaršej po najnovšiu"></div>
+    <div id="obsah"><button id="foto"><img id="img" alt="Fotka kávy"></button><div id="slova"><p id="datum"></p><p id="odkaz"></p><button id="hore" class="tlac">Vyraziť hore</button></div></div></div>
+</section>
+<button id="pohlad" class="tlac"></button>
+<nav id="nav" aria-label="Vrcholy"><button id="spat" aria-label="Predošlý vrchol">←</button><div id="profil"></div><button id="dalej" aria-label="Ďalší vrchol">→</button></nav>
+<dialog id="lupa"><img id="velka" alt="Pôvodná fotka kávy"><button class="tlac" id="zavri">Zavrieť</button></dialog>
+<script src="lib/three.js"></script><script src="data.js"></script><script src="texty.js"></script><script src="app.js"></script>
+</body></html>
