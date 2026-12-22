@@ -15,11 +15,11 @@ const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,ease=t
 /* ---------- texty a ovládanie ---------- */
 document.title=T.nadpis;$('nad').textContent=T.nadpis;$('ven').textContent=T.venovanie;$('uv').textContent=T.uvod;$('start').textContent=T.tlacidlo;
 let akt=0,krok=-1,vUvode=true,zhora=false; // krok: -1 = celá hora, 0..n-1 = zastávka na ceste
-const inf=i=>T.vrcholy[V[i].id],verejny=i=>inf(i).nahlad||inf(i).nazov,MES=['januára','februára','marca','apríla','mája','júna','júla','augusta','septembra','októbra','novembra','decembra'];
-const MESN=['január','február','marec','apríl','máj','jún','júl','august','september','október','november','december'],mesiac=d=>{const[r,m]=d.split('-');return`${MESN[m-1]} ${r}`};
-const den=d=>{const[r,m,x]=d.split('-');return`${+x}. ${MES[m-1]} ${r}`};
+const inf=i=>T.vrcholy[V[i].id],verejny=i=>inf(i).nahlad||inf(i).nazov,MES=['januára','februára','marca','apríla','mája','júna','júla','augusta','septembra','októbra','novembra','decembra'],CZ=['leden','únor','březen','duben','květen','červen','červenec','srpen','září','říjen','listopad','prosinec'],CZ2=['ledna','února','března','dubna','května','června','července','srpna','září','října','listopadu','prosince'];
+const MESN=['január','február','marec','apríl','máj','jún','júl','august','september','október','november','december'],mesiac=d=>{const[r,m]=d.split('-');return`${MESN[m-1]} (${CZ[m-1]}) ${r}`};
+const den=d=>{const[r,m,x]=d.split('-');return`${+x}. ${MES[m-1]} (${CZ2[m-1]}) ${r}`};
 function vypln(){const i=akt,t=inf(i),F=V[i].fotky,n=F.length,k=krok;
-  document.body.dataset.svet=V[i].id;$('nazov').textContent=t.nazov;$('nazov').style.fontFamily=`'${PISMA[V[i].id]}',Yrsa,serif`;velNazvu();$('znak').style.setProperty('--z',ZNACKY[t.znacka]);$('typ').textContent=t.typ||'';$('typ').hidden=!t.typ;
+  document.body.dataset.svet=V[i].id;$('nazov').textContent=t.nazov;$('nazov').style.fontFamily=`'${PISMA[V[i].id]}',Yrsa,serif`;$('znak').style.setProperty('--z',ZNACKY[t.znacka]);$('typ').textContent=t.typ||'';$('typ').hidden=!t.typ;velNazvu();
   const c=$('cesta');c.hidden=!n;c.innerHTML='';
   F.forEach((f,q)=>{const b=document.createElement('button');b.innerHTML=`<img alt="" src="${f.m}"><span>${mesiac(f.d)}</span>`;b.setAttribute('aria-label',`Káva z ${den(f.d)}`);if(q===k)b.setAttribute('aria-current','step');b.onclick=()=>zastav(q);c.append(b)});
   $('panel').classList.toggle('prehlad',k<0);
@@ -37,8 +37,8 @@ function vypln(){const i=akt,t=inf(i),F=V[i].fotky,n=F.length,k=krok;
   $('profil').innerHTML=`<svg viewBox="0 0 100 56" preserveAspectRatio="none" aria-hidden="true"><clipPath id="k"><rect id="beh" x="0" y="0" height="56"/></clipPath><path d="${d}" fill="#7a5238"/><path d="${d}" fill="#fbf3e6" clip-path="url(#k)"/></svg>`;
   V.forEach((v,i)=>{const b=document.createElement('button');b.style.left=i*100/N+'%';b.style.width=100/N+'%';b.setAttribute('aria-label',verejny(i).length<3?'Tajná hora':verejny(i));b.title=verejny(i);b.onclick=()=>chod(i);$('profil').append(b)});})();
 // názov na tabuli: každé písmo dostane takú veľkosť, aby vyplnilo šírku tabule
-function velNazvu(){const h=$('nazov'),i=akt;h.style.whiteSpace='nowrap';h.style.fontSize='100px';const w=h.offsetWidth||1,mob=innerWidth<=820&&innerHeight>innerWidth*.9,s=mob?Math.min(innerWidth-28-62,360):innerHeight<=620?276:300,k={rozeta:1.05,srdce:1.02,tulipan:1.15}[V[i].id]||1;
-  if(!V[i].fotky.length){h.style.whiteSpace='';h.style.fontSize='';return}h.style.fontSize=clamp(s/w*100,30,(mob?58:innerHeight<=620?46:62)*k).toFixed(1)+'px'}
+function velNazvu(){const h=$('nazov'),i=akt;h.style.whiteSpace='nowrap';h.style.fontSize='100px';const w=h.offsetWidth||1,mob=innerWidth<=820&&innerHeight>innerWidth*.9,s=mob?Math.min(innerWidth-28,460)-86-$('typ').offsetWidth:innerHeight<=620?276:300,k={rozeta:1.05,srdce:1.02,tulipan:1.15}[V[i].id]||1;
+  if(!V[i].fotky.length){h.style.whiteSpace='';h.style.fontSize='';return}h.style.fontSize=clamp(s/w*100,mob?18:30,(mob?({vsrdci:23,tulipan:23}[V[i].id]||27):innerHeight<=620?46:62)*k).toFixed(1)+'px'}
 document.fonts&&document.fonts.ready.then(velNazvu);addEventListener('resize',velNazvu);
 function popisPohladu(){$('pohlad').textContent=zhora?'Pozrieť z údolia':'Pozrieť zhora'}
 // názvy v polkruhu nad horami, každý vlastným písmom; posledná hora je do otvorenia len „?“
@@ -49,12 +49,12 @@ V.forEach((v,i)=>{const b=document.createElement('button'),z=verejny(i),jeden=z.
   b.onpointerenter=()=>nad=i;b.onpointerleave=()=>nad=-1;b.onfocus=()=>nad=i;b.onblur=()=>nad=-1;$('mapa').append(b)});
 function rozpis(){[...$('mapa').querySelectorAll('textPath')].forEach(p=>{const t=p.parentNode;t.style.fontSize='1px';t.style.fontSize=clamp(2.75/t.getComputedTextLength(),.2,.5)+'px'})}
 let nad=-1,casovac;
-function zastav(k){krok=k;if(zhora){zhora=false;popisPohladu()}vypln();gl&&gl.zastav(k)}
+function zastav(k){krok=k;ZVUK.tuk(akt,k);if(zhora){zhora=false;popisPohladu()}vypln();gl&&gl.zastav(k)}
 const adresa=i=>location.pathname+location.search+(i<0?'':'#'+(i+1));
-function prehlad(hned){if(vUvode)return;vUvode=true;krok=-1;zhora=false;popisPohladu();clearTimeout(casovac);document.body.classList.add('uvod');if(gl)gl.prehlad(hned||pokoj)}
+function prehlad(hned){if(vUvode)return;vUvode=true;krok=-1;zhora=false;popisPohladu();clearTimeout(casovac);document.body.classList.add('uvod');ZVUK.na('uvod',akt,-1);if(gl)gl.prehlad(hned||pokoj)}
 function domov(){if(vUvode)return;if(history.state&&history.state.hora)history.back();else{try{history.replaceState(null,'',adresa(-1))}catch{}prehlad()}}
-addEventListener('popstate',()=>{if($('lupa').open)$('lupa').close();const i=parseInt(location.hash.slice(1))-1;if(i>=0&&i<N)chod(i,false,-1,true);else prehlad()});
-function chod(i,hned,k=-1,zHist){if(i<0||i>=N||(i===akt&&!vUvode&&!hned)){if(i===akt&&krok>=0)zastav(-1);return}const z=akt,prvy=vUvode;if(!zHist)try{history[prvy&&!hned?'pushState':'replaceState'](prvy&&!hned?{hora:1}:history.state,'',adresa(i))}catch{}akt=i;krok=k;vUvode=false;zhora=false;popisPohladu();document.body.classList.remove('uvod');
+addEventListener('popstate',()=>{if($('lupa').open)$('lupa').close();if($('hrac').open)$('hrac').close();const i=parseInt(location.hash.slice(1))-1;if(i>=0&&i<N)chod(i,false,-1,true);else prehlad()});
+function chod(i,hned,k=-1,zHist){if(i<0||i>=N||(i===akt&&!vUvode&&!hned)){if(i===akt&&krok>=0)zastav(-1);return}const z=akt,prvy=vUvode;if(!zHist)try{history[prvy&&!hned?'pushState':'replaceState'](prvy&&!hned?{hora:1}:history.state,'',adresa(i))}catch{}akt=i;krok=k;vUvode=false;zhora=false;popisPohladu();document.body.classList.remove('uvod');ZVUK.na(V[i].id,i,1);
   $('panel').classList.add('mimo');clearTimeout(casovac);casovac=setTimeout(()=>{vypln();$('panel').classList.remove('mimo')},hned||pokoj?0:prvy?1700:2300);
   if(gl)gl.let(z,i,hned||pokoj,prvy)}
 const vpred=()=>vUvode?chod(0):krok<V[akt].fotky.length-1?zastav(krok+1):chod(akt+1),vzad=()=>krok>=0?zastav(krok-1):akt?chod(akt-1):domov();
@@ -62,7 +62,7 @@ $('start').onclick=()=>chod(0);$('spat').onclick=vzad;$('dalej').onclick=vpred;$
 $('domov').onclick=domov;
 $('pohlad').onclick=()=>{zhora=!zhora;if(zhora&&krok>=0){krok=-1;vypln()}popisPohladu();gl&&gl.pohlad(zhora)};
 $('foto').onclick=()=>{$('velka').src=`foto/${V[akt].fotky[krok].s}-cela.jpg`;$('lupa').showModal()};$('zavri').onclick=()=>$('lupa').close();$('lupa').onclick=e=>{if(e.target===$('lupa'))$('lupa').close()};
-addEventListener('keydown',e=>{if($('lupa').open||e.target===$('pismo'))return;if(e.key==='Escape')return domov();if(e.key==='ArrowRight'||e.key==='ArrowUp')vpred();if((e.key==='ArrowLeft'||e.key==='ArrowDown')&&!vUvode)vzad()});
+addEventListener('keydown',e=>{if($('lupa').open||$('hrac').open||e.target===$('pismo'))return;if(e.key==='Escape')return domov();if(e.key==='ArrowRight'||e.key==='ArrowUp')vpred();if((e.key==='ArrowLeft'||e.key==='ArrowDown')&&!vUvode)vzad()});
 
 /* ---------- list na poslednej hore: ostáva v prehliadači, kým ho sama nepošle ---------- */
 (()=>{const L=T.list,p=$('pismo'),s=$('stav'),b=$('posli'),K='kavove-pohorie-list';

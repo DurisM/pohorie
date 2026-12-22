@@ -16,7 +16,11 @@
 <div id="mapa" role="group" aria-label="Všetky hory"></div>
 <button id="domov" class="tlac"><svg viewBox="0 0 30 18" aria-hidden="true"><path d="M0 18 8 4l5 8 5-11 12 17z"/></svg>Všetky hory</button>
 <button id="pohlad" class="tlac"></button>
+<button id="vstup" hidden><span></span></button>
+<button id="zvuk" class="tlac" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z"/><path class="vlna" d="M16 8.5a5 5 0 0 1 0 7M18.6 5.5a9 9 0 0 1 0 13"/><path class="kriz" d="m16.5 9.5 5 5m0-5-5 5"/></svg></button>
+<button id="piesen"><i aria-hidden="true">♪</i><span></span></button>
 <nav id="nav" aria-label="Vrcholy"><button id="spat" aria-label="Predošlý vrchol">←</button><div id="profil"></div><button id="dalej" aria-label="Ďalší vrchol">→</button></nav>
 <dialog id="lupa"><img id="velka" alt="Pôvodná fotka kávy"><button class="tlac" id="zavri">Zavrieť</button></dialog>
-<script src="lib/three.js"></script><script src="data.js"></script><script src="texty.js"></script><script src="lib/pismena.js"></script><script src="ozdoby.js"></script><script src="app.js"></script>
+<dialog id="hrac" aria-labelledby="hracN"><p id="hracN"></p><div id="hracV"></div><p id="hracS" role="status"></p><div id="hracT"><a id="hracO" class="tlac" target="_blank" rel="noopener"></a><button class="tlac" id="hracZ">Zavrieť</button></div></dialog>
+<script src="lib/three.js"></script><script src="data.js"></script><script src="texty.js"></script><script src="lib/pismena.js"></script><script src="ozdoby.js"></script><script src="zvuk.js"></script><script src="app.js"></script>
 </body></html>

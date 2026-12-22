@@ -94,3 +94,30 @@ body:not(.uvod) #intro{opacity:0;visibility:hidden;transition:opacity .7s,visibi
 [data-svet=nas] #tabula{grid-template-columns:auto}[data-svet=nas] #znak{display:none}
 @media(max-width:820px),(max-height:620px){#tabula{padding:8px 42px 7px 14px}#typ{font-size:18px}}
 [data-svet=nas] #tabula h2{width:auto}[data-svet=vsrdci] #tabula h2{line-height:1.36;padding-bottom:.2em}
+/* telefón na výšku: nízka tabuľka v jednom riadku, viac miesta pre horu */
+@media(max-width:820px) and (orientation:portrait){#tabula,[data-svet=srdce] #tabula{display:flex;align-items:center;gap:9px;min-height:0;height:44px;padding:0 38px 0 12px}#tabula>div{display:flex;align-items:baseline;gap:9px;min-width:0}
+ #tabula h2,[data-svet=vsrdci] #tabula h2{line-height:1.2;padding:3px 0 0;max-width:none}#typ{font-size:17px;white-space:nowrap}#znak{width:18px;height:18px;margin:0}[data-svet=srdce] #tabula{box-shadow:inset 0 -3px #e3191f}}
+@media(max-width:374px) and (orientation:portrait){#typ{display:none}}
+/* zvuk a pesnička */
+#zvuk,#piesen{position:fixed;right:var(--hrana);z-index:3}
+#zvuk{top:max(20px,env(safe-area-inset-top));width:46px;padding:0;display:grid;place-items:center}
+#zvuk svg{width:26px;height:26px;fill:#7a5238;stroke:#7a5238;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#zvuk .vlna,#zvuk .kriz{fill:none}
+#zvuk .kriz,#zvuk.vyp .vlna{display:none}#zvuk.vyp .kriz{display:block}
+#piesen{top:calc(max(20px,env(safe-area-inset-top)) + 54px);min-height:40px;max-width:min(260px,62vw);padding:4px 14px 0 11px;background:#1b1310d9;color:var(--pena);border-radius:20px;font-size:18px;line-height:1.05;display:flex;align-items:center;gap:7px;text-align:left}
+#piesen::before{content:"";position:absolute;inset:-3px 0}#piesen:hover{background:#1b1310}#piesen i{font-style:normal;color:#ffd27a;font-size:20px}#piesen span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#piesen[hidden]{display:none}
+#pohlad{right:calc(var(--hrana) + 54px)}
+#hrac{margin:auto;border:0;padding:16px;width:min(94vw,640px);max-width:none;background:#1b1310;color:var(--pena);border-radius:8px}#hrac::backdrop{background:#1b1310c8}
+#hracN{font-weight:600;font-size:22px;line-height:1.15;margin-bottom:10px}#hracV{width:100%;aspect-ratio:16/9;min-height:200px;background:#000}#hracV iframe{display:block;width:100%;height:100%;min-height:200px;border:0}
+#hracS{font-size:18px;line-height:1.2;margin-top:8px}#hracS:empty{display:none}#hracT{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}#hracO{display:flex;align-items:center;text-decoration:none}
+@media(max-width:820px),(max-height:620px){#zvuk,#piesen{right:14px}#zvuk{top:max(14px,env(safe-area-inset-top))}#piesen{top:calc(max(14px,env(safe-area-inset-top)) + 52px)}#pohlad{right:68px}}
+@media(max-width:480px){#domov,#pohlad{padding-inline:12px}#domov{gap:7px}#domov svg{width:22px}}
+@media(max-width:374px){#domov,#pohlad{font-size:17px;padding-inline:9px}#domov svg{display:none}}
+@media(max-width:820px) and (orientation:portrait){[data-svet=nas]:not(.uvod) #piesen{top:max(17px,env(safe-area-inset-top));right:68px}}
+@media(max-height:620px) and (min-width:700px){#zvuk{top:10px}#piesen{top:62px}}
+/* úzky telefón: nadpis vľavo, vpravo hore je zvuk */
+@media(max-width:500px){#ven,#intro h1{align-self:flex-start;text-align:left}}
+/* vstup: prvé ťuknutie, ktoré na telefóne dovolí hudbu */
+#vstup{position:fixed;inset:0;z-index:2;width:100%;display:grid;place-items:center;background:radial-gradient(circle at 50% 50%,#1b1310b8,#1b131052 70%);transition:opacity .5s,visibility 0s .5s}
+#vstup span{background:var(--tabula);color:var(--atrament);font-weight:600;font-size:27px;line-height:1;padding:19px 34px 14px;border-radius:4px;animation:vstup 2.2s ease-in-out infinite}
+#vstup[hidden]{opacity:0;visibility:hidden;pointer-events:none}@keyframes vstup{50%{transform:scale(1.05)}}
+@media(max-width:374px){#cesta{gap:0}#cesta img{width:41px;height:41px}}
