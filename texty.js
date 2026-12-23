@@ -13,12 +13,13 @@ window.TEXTY = {
     dni: [`deň`, `dni`, `dní`], hodiny: [`hodina`, `hodiny`, `hodín`], minuty: [`minúta`, `minúty`, `minút`], sekundy: [`sekunda`, `sekundy`, `sekúnd`],
   },
 
-  // Okienko pri prvom otvorení hôr. obr = ikona (hora, chodnik, sipky, otaznik, nota, vlny, reproduktor) alebo kresba z knižky (rozeta, labut, vrstvy, srdce…)
+  // Okienko pri prvom otvorení hôr. obr = ikona (start, hora, chodnik, sipky, otaznik, vlny, reproduktor) alebo kresba z knižky (rozeta, labut, vrstvy, srdce…)
   sprievodca: {
     otvorit: `Ako to tu funguje`, dalej: `Ďalej`, preskocit: `Preskočiť`, hotovo: `Ideme`,
     karty: [
       { nadpis: `Ako sa tu chodí`, body: [
-        { obr: `hora`,    text: `<b>Ťukni na horu</b> a priletíš k nej.` },
+        { obr: `start`,   text: `<b>Začni tlačidlom „Vyraziť“.</b> Priletíš k prvej hore.` },
+        { obr: `hora`,    text: `<b>Potom sa môžeš hrať.</b> Ťukni na ktorúkoľvek horu a priletíš k nej.` },
         { obr: `chodnik`, text: `<b>Chodník</b> vedie od najstaršej kávy dole po najnovšiu na vrchole. Ťuknutím fotku zväčšíš.` },
         { obr: `sipky`,   text: `<b>Šípky</b> ťa vedú ďalej, z kávy na kávu aj z hory na horu. Sem sa vrátiš cez „Všetky hory“.` },
         { obr: `otaznik`, text: `<b>Jedna hora nemá meno.</b> Čo je na nej, zistíš, až keď ju otvoríš.` },
@@ -29,10 +30,9 @@ window.TEXTY = {
         { obr: `vrstvy`, text: `<b>Vrstevnica</b> sa volá ako čiara na turistickej mape, lebo tento tulipán má vrstvu na vrstve.` },
         { obr: `srdce`,  text: `<b>srdcøvka</b> je celá v štýle Twenty One Pilots, aj s prečiarknutým ø.` },
       ] },
-      { nadpis: `Prečo tu hrá hudba`, uvod: `Každá hora má svoju náladu, tak má aj svoju hudbu. Keď prejdeš inam, plynule sa zmení.`, body: [
+      { nadpis: `Hudba`, body: [
         { obr: `vlny`,        text: `<b>V pozadí</b> hrajú melódie Twenty One Pilots vybrané ku každej hore.` },
-        { obr: `nota`,        text: `<b>Nota</b> pustí skutočnú pesničku od Twenty One Pilots, vybranú k hore. Papradie má Trees, Dvojitá srdcovka Tear in My Heart.` },
-        { obr: `reproduktor`, text: `<b>Reproduktor</b> v rohu hudbu vypne a zapne.` },
+        { obr: `reproduktor`, text: `<b>Reproduktor</b> v pravom hornom rohu hudbu vypne a zapne.` },
       ] },
     ],
   },
