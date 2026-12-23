@@ -14,22 +14,5 @@
 #zCas{display:flex}#zCas span{width:calc(var(--s)*.192);display:block}#zCas b{display:block;font-weight:600;font-size:calc(var(--s)*.145);line-height:.86;font-variant-numeric:tabular-nums lining-nums}#zCas small{display:block;font-size:max(14px,calc(var(--s)*.038));line-height:1.1;color:#f0d9b5}
 #zVstup{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58%;height:58%;border-radius:50%;color:#6b2a22;font-weight:600;font-size:calc(var(--s)*.105);line-height:1;padding-top:.15em;animation:zPrid .6s .9s both}#zVstup[hidden]{display:none}#zVstup:hover{color:#a33c30}#zVstup:focus-visible{outline-color:#c98a2b;outline-offset:-8px}
 @keyframes zPrid{from{opacity:0}}
-/* sova: počiatok je medzi pazúrmi, --v je jej výška */
-#sova{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:1}
-#sova svg{position:absolute;height:calc(var(--v)*1.17);width:calc(var(--v)*1.53);left:calc(var(--v)*-.765);top:calc(var(--v)*-1.035);overflow:visible;filter:drop-shadow(0 5px 6px #1b131066)}
-#sova .kridlo{animation:sMav .34s ease-in-out infinite alternate}@keyframes sMav{from{transform:rotate(-42deg)}to{transform:rotate(34deg) scaleY(.86)}}
-#sova .kridlo,#sova .zlozene{transition:opacity .16s}#sova .zlozene{opacity:0}#sova.sedi .zlozene{opacity:1}#sova.sedi .kridlo{opacity:0;animation-play-state:paused}
-#sova .noha{transition:transform .2s;transform:translateY(-3px)}#sova.sedi .noha{transform:none}
-#sova .hlava{transform-origin:0 -58px}#sova.sedi .hlava{animation:sHlava 3.4s ease-in-out infinite}@keyframes sHlava{0%,18%,100%{transform:none}28%,46%{transform:rotate(-13deg)}58%,80%{transform:rotate(11deg)}}
-#sova .oci{transform-origin:0 -75px;animation:sZmurk 3.1s infinite}@keyframes sZmurk{0%,93%,100%{transform:none}96%{transform:scaleY(.08)}}
-#sovaTuk{position:absolute;width:max(64px,calc(var(--v)*.8));height:calc(var(--v)*1.06);left:0;bottom:-6px;transform:translateX(-50%);border-radius:40%;touch-action:manipulation}#sova.sedi #sovaTuk{pointer-events:auto}
-#sovaBub{position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(calc(-50% + var(--x,0px)));padding:.38em .62em .2em;border-radius:14px;background:var(--pena);color:#6b2a22;font-weight:600;font-size:clamp(16px,5.2vw,21px);line-height:1;white-space:nowrap;box-shadow:0 4px 12px #1b131055;opacity:0;transition:opacity .2s}#sova.sedi #sovaBub{opacity:1;transition:opacity .3s .25s}
-#sovaBub::after{content:"";position:absolute;left:calc(50% - var(--x,0px));top:100%;margin:-1px 0 0 -8px;border:8px solid transparent;border-top-color:var(--pena);border-bottom:0}
-/* mobil naležato: nad sovou nie je miesto, bublina je vedľa nej */
-#sova.nizko #sovaBub{left:calc(100% + 10px);bottom:55%;transform:none}#sova.nizko #sovaBub::after{left:-8px;top:50%;margin:-8px 0 0;border:8px solid transparent;border-right-color:var(--pena);border-left:0}
-#sovaOkno{margin:auto;border:0;padding:32px 32px 28px;width:min(90vw,460px);max-height:min(88dvh,680px);overflow-y:auto;background:var(--tabula);color:var(--atrament);border-radius:6px;box-shadow:0 24px 70px #1b1310a0;text-align:center}
-#sovaOkno[open]{animation:sPrid .45s cubic-bezier(.2,.8,.3,1)}#sovaOkno::backdrop{background:#1b131094}
-#sovaOkno h2{font-weight:600;font-size:34px;line-height:1;margin-bottom:12px;text-wrap:balance}#sovaOkno p{font-size:22px;line-height:1.28;white-space:pre-line;text-wrap:pretty}
-#sovaOkno .tlac{margin-top:24px;background:#6b2a22;color:#fbe6c0}#sovaOkno .tlac:hover{background:#83392f}#sovaOkno :focus-visible{outline-color:#c98a2b}
 @media(max-height:460px) and (orientation:landscape){#zamok{display:grid;grid-template-columns:auto minmax(0,300px);grid-template-rows:1fr auto 1fr;justify-content:center;gap:10px 34px;text-align:left}#zSalka{--s:min(88vh,50vw);grid-row:1/4;grid-column:1}#zamok h1{grid-column:2;grid-row:1;align-self:end}#zText{grid-column:2;grid-row:2}#zHudba{grid-column:2;grid-row:3}}
-@media(prefers-reduced-motion:reduce){#zKruh,#zPena,#zamok{transition:none}#zVstup,#sova *,#sovaOkno[open]{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#zKruh,#zPena,#zamok{transition:none}#zVstup{animation:none}}

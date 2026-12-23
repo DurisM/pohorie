@@ -20,7 +20,7 @@ function kresli(){const s=Math.max(0,Math.ceil(zvysok()/1000)),d=Math.floor(s/86
 async function tik(){clearTimeout(cas);if(overuje||pusta)return;if(kresli()){cas=setTimeout(tik,Math.max(30,zvysok()%1000+15));return}
   overuje=true;if(kedy===KEDY)await over();overuje=false;if(zvysok()>0)return tik();
   pusta=true;if(kedy===KEDY)uloz('1');Z.classList.add('hotovo');$('zNad').textContent=T.hotovo;$('zText').textContent=T.hotovoText;$('zVstup').hidden=false;$('zVstup').focus({preventScroll:true})}
-function zamkni(){document.title=T.nadpis;$('zNad').textContent=T.nadpis;$('zText').textContent=T.text;$('zVstup').textContent=T.vstup;$('zHudba').lastChild.textContent=matchMedia('(hover:hover) and (pointer:fine)').matches?T.hudbaMys:T.hudba;nacitaj('zvuk.js','sova.js');$('zVstup').onclick=()=>vojdi();Z.hidden=false;tik();
+function zamkni(){document.title=T.nadpis;$('zNad').textContent=T.nadpis;$('zText').textContent=T.text;$('zVstup').textContent=T.vstup;$('zHudba').lastChild.textContent=matchMedia('(hover:hover) and (pointer:fine)').matches?T.hudbaMys:T.hudba;nacitaj('zvuk.js');$('zVstup').onclick=()=>vojdi();Z.hidden=false;tik();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)tik()})}
 const q=new URLSearchParams(location.search).get('k');let raz=false;
 if(q!==null){const x=h(q);if(x===2276481959){uloz('2');raz=true}else if(x===3720238585)uloz();else if(x===1974426014){uloz();kedy=Date.now()+12000}try{history.replaceState(null,'',location.pathname+location.hash)}catch{}}
