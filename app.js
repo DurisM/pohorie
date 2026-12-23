@@ -69,7 +69,7 @@ $('start').onclick=()=>chod(0);$('spat').onclick=vzad;$('dalej').onclick=vpred;$
 $('domov').onclick=domov;
 $('pohlad').onclick=()=>{zhora=!zhora;if(zhora&&krok>=0){krok=-1;vypln()}popisPohladu();gl&&gl.pohlad(zhora)};
 $('foto').onclick=()=>{const f=V[akt].fotky[krok];ukazFoto($('velka'),f,1);$('velka').alt=f.d?'Pôvodná fotka kávy':'Celá fotka';$('lupa').showModal()};$('zavri').onclick=()=>$('lupa').close();$('lupa').onclick=e=>{if(e.target===$('lupa'))$('lupa').close()};
-addEventListener('keydown',e=>{if($('lupa').open||$('hrac').open||$('sprievodca').open||KNIHA.otvorena||MENU.je||e.target===$('pismo'))return;if(e.key==='Escape')return vUvode?MENU.spat():domov();if(e.key==='ArrowRight'||e.key==='ArrowUp')vpred();if((e.key==='ArrowLeft'||e.key==='ArrowDown')&&!vUvode)vzad()});
+addEventListener('keydown',e=>{if($('lupa').open||$('hrac').open||$('sprievodca').open||KNIHA.otvorena||MENU.je||MENU.spatky||e.target===$('pismo'))return;if(e.key==='Escape')return vUvode?MENU.spat():domov();if(e.key==='ArrowRight'||e.key==='ArrowUp')vpred();if((e.key==='ArrowLeft'||e.key==='ArrowDown')&&!vUvode)vzad()});
 
 /* ---------- list na poslednej hore: ostáva v prehliadači, kým ho sama nepošle ---------- */
 (()=>{const L=T.list,p=$('pismo'),s=$('stav'),b=$('posli'),K='kavove-pohorie-list';
@@ -100,7 +100,7 @@ let gl=null;try{gl=svet();document.body.classList.add('gl3')}catch(e){console.wa
 function svet(){
   const r=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'});r.outputColorSpace='srgb-linear';
   const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1,.05,120);
-  const v3=()=>({value:new THREE.Vector3}),u={uHor:v3(),uZen:v3(),uSun:v3(),uAmb:v3(),uT:{value:0},uPre:{value:0},uDi:{value:10},uBl:{value:2},uHviezdy:{value:0},uZrno:{value:0}};
+  const v3=()=>({value:new THREE.Vector3}),u={uHor:v3(),uZen:v3(),uSun:v3(),uAmb:v3(),uT:{value:0},uPre:{value:0},uDi:{value:10},uBl:{value:2},uHviezdy:{value:0},uZrno:{value:0},uW:{value:0}};
   const tex=(src,hore=false)=>{const t=new THREE.Texture(),im=new Image;t.colorSpace=THREE.NoColorSpace;t.flipY=hore;t.anisotropy=MOB?4:8;t.minFilter=THREE.LinearMipmapLinearFilter;im.onload=()=>{t.image=im;t.needsUpdate=true;fronta.push(t)};im.src=src;return t};
   const fronta=[],px={value:1},kam=v3(),uP={value:V.map(()=>new THREE.Vector3)}; // x, z, ponorenie
   const hladina=(h,x,y)=>{const a=clamp((x+1)/2*M-.5,0,M-1.001),b=clamp((y+1)/2*M-.5,0,M-1.001),i=a|0,j=b|0,f=a-i,g=b-j;return mix(mix(h[j*M+i],h[j*M+i+1],f),mix(h[j*M+M+i],h[j*M+M+i+1],f),g)/65535};
@@ -175,7 +175,7 @@ function svet(){
         float lesk=(1.-x.b)*(1.-skala*.6);vec3 H=normalize(LUC+E);                                         // mokrý lesk kávy
         lit+=lesk*(uSun*pow(max(dot(n,H),0.),60.)*.55*sh+lin(uHor)*pow(1.-max(dot(n,E),0.),4.)*.45*ao);
         float isk=step(.985,h2(floor(q*210.)))*x.b*(1.-skala);lit+=uSun*isk*nl*sh*.5*pow(.5+.5*sin(uT*1.6+h2(floor(q*210.)+9.)*60.),6.)*smoothstep(5.,1.5,d);
-        vec3 ploche=al*mix(vec3(dot(uSun*.62+uAmb*.75,vec3(.333))),uSun*.62+uAmb*.75,.45)*1.12;
+        vec3 ploche=al*mix(vec3(dot(uSun*.62+uAmb*.75,vec3(.333))),uSun*.62+uAmb*.75,.45)*mix(1.12,1.04,uPre);
         vec3 c=mix(ploche,lit,smoothstep(0.,.35,uR));
         c*=mix(1.,.42,smoothstep(.90,.99,r));c*=1.+uN*.20;
         gl_FragColor=vec4(von(hmla(c,d)),1.);}`});
@@ -223,7 +223,7 @@ function svet(){
       gl_FragColor=vec4(von(c),1.);}`}));obl.renderOrder=1.4;obl.frustumCulled=false;sc.add(obl);
   /* chodník z bodiek medzi šálkami a sneženie */
   const pts=(arr,vs,fs)=>{const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(arr),3));const m=new THREE.Points(g,new THREE.ShaderMaterial({uniforms:{...u,uPx:px,uC:kam},vertexShader:vs,fragmentShader:fs,transparent:true,depthWrite:false}));m.frustumCulled=false;m.renderOrder=3;sc.add(m);return m};
-  const spoje=pts([0,0,0],`uniform float uPx,uPre;varying float f;void main(){vec4 v=modelViewMatrix*vec4(position,1.);gl_PointSize=max(uPx*.024/-v.z,uPx*.0030);f=mix(smoothstep(9.,4.,-v.z),.95,uPre);gl_Position=projectionMatrix*v;}`,`varying float f;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(.78,.15,.17,f*smoothstep(.5,.36,d));}`);
+  const spoje=pts([0,0,0],`uniform float uPx,uPre,uW;varying float f;void main(){vec4 v=modelViewMatrix*vec4(position,1.);gl_PointSize=max(uPx*.024/-v.z,uPx*.0030);f=mix(smoothstep(9.,4.,-v.z),.95,uPre)*smoothstep(.12,0.,uW);gl_Position=projectionMatrix*v;}`,`varying float f;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(.78,.15,.17,f*smoothstep(.5,.36,d));}`);
   function rozmiestni(){const b=[],hl_=-Math.min(...pos.map(q=>q[1]));vankuse.scale.set(stlpce===2?30:42,1,hl_+34);vankuse.position.set(0,0,-hl_/2-5);vrchy.forEach((v,i)=>{v.sk.position.set(pos[i][0],0,pos[i][1]);uP.value[i].set(pos[i][0],pos[i][1],v.p)});
     for(let i=0;i<N-1;i++){const[ax,az]=pos[i],q=V[i+1].cesta[0],[X,Z]=pos[i+1],c=X+q[0]*.6,d=Z+q[1]*.6,l=Math.hypot(c-ax,d-az);
       for(let s=1.12;s<l;s+=.105){const x=mix(ax,c,s/l),z=mix(az,d,s/l)+Math.sin((s-1.12)/(l-1.12)*Math.PI*2)*.12,k=Math.min(Math.hypot(x-ax,z-az),Math.hypot(x-X,z-Z));if(k<1.1)continue;b.push(x,mix(.09,-.05,hl(clamp((k-1.1)/.3))),z)}}
@@ -237,8 +237,13 @@ function svet(){
     const q=Math.min(Math.floor(S.i),N-2),g=S.i-q;['uHor','uZen'].forEach((n,k)=>{const A=hex(svety[q].nebo[k]),B=hex(svety[q+1].nebo[k]);['x','y','z'].forEach((o,j)=>u[n].value[o]=mix(u[n].value[o],mix(A[j],B[j],g),.68*(1-pre)))});
     if(u.uZrno.value)[['uSun',[1.05,.96,1.14]],['uAmb',[.36,.38,.66]],['uHor',hex(SVETY.yolo.nebo[0])],['uZen',hex(SVETY.yolo.nebo[1])]].forEach(([n,c])=>['x','y','z'].forEach((o,j)=>u[n].value[o]=mix(u[n].value[o],c[j],.85*u.uZrno.value)))}; // na YOLO vrchu je modrý večer
   /* kamera; v = 1 je prehľad všetkých hôr, v = 0 pohľad na jednu horu */
-  const UDOL={el:.37,di:3.12,ty:.27,v:0},udol=i=>i===N-1?{...UDOL,di:3.75,ty:.52}:UDOL,HORE={el:1.50,di:3.05,ty:0,v:0},CISLA=['el','ty','x','z','v','i'];
-  const PRE={el:.5,di:14,ty:0,x:0,z:0,v:1,i:0,sx:0,sy:0},skus=new THREE.PerspectiveCamera(50,1,.05,120),bod=new THREE.Vector3;
+  const UDOL={el:.37,di:3.12,ty:.27,v:0,w:0},udol=i=>i===N-1?{...UDOL,di:3.75,ty:.52}:UDOL,HORE={el:1.50,di:3.05,ty:0,v:0,w:0},CISLA=['el','ty','x','z','v','i','w'];
+  const PRE={el:.5,di:14,ty:0,x:0,z:0,v:1,i:0,w:0,sx:0,sy:0},skus=new THREE.PerspectiveCamera(50,1,.05,120),bod=new THREE.Vector3;
+  // w = 1: skutočné kávy zhora, natesno vedľa seba, presne ako na obrázku v menu (MENU.zhora); w = 0: hory na svojich miestach
+  let Z=MENU.zhora(),dole=false,rast=2.3,dvih=false;const PRED=()=>({...PRE,el:1.5,di:Z.D,w:1}),XZ=V.map(()=>[0,0]);
+  // kde práve stoja šálky; po ceste medzi oboma rozmiestneniami sa navzájom obchádzajú
+  function rozostav(){const w=S.w;XZ.forEach((q,i)=>{q[0]=mix(pos[i][0],PRE.x+Z.p[i][0],w);q[1]=mix(pos[i][1],PRE.z+Z.p[i][1],w)});if(w<.001||w>.999)return;
+    for(let n=0;n<10;n++)for(let a=1;a<N;a++)for(let b=0;b<a;b++){const x=XZ[a][0]-XZ[b][0],z=XZ[a][1]-XZ[b][1],d=Math.hypot(x,z)||.01,m=Math.min(2.3,Math.hypot(pos[a][0]-pos[b][0],pos[a][1]-pos[b][1]),Math.hypot(Z.p[a][0]-Z.p[b][0],Z.p[a][1]-Z.p[b][1]));if(d<m){const k=(m-d)/d/2;XZ[a][0]+=x*k;XZ[a][1]+=z*k;XZ[b][0]-=x*k;XZ[b][1]-=z*k}}}
   let S={...PRE},let_=null,az=0,azC=0,elP=0,elC=0,W,H,kval=1,ukaz=0;
   const jednotka=(k,x,z,s=1,y=0)=>{const d=bod.set(x,y,z).applyMatrix4(k.matrixWorldInverse).z;bod.applyMatrix4(k.projectionMatrix);return s*H/2/Math.tan(k.fov*Math.PI/360)/-d}; // koľko px má jednotka scény; bod = poloha na obrazovke
   // vzdialenosť a posun, pri ktorých sa všetky hory zmestia medzi nadpis a tlačidlo
@@ -248,23 +253,23 @@ function svet(){
       pos.forEach(([x,z,s,h],i)=>{const m=jednotka(skus,x,z,s,h),X=(bod.x+1)/2*W,Y=(1-bod.y)/2*H,sir=(i===N-1?1.36:1.42)*m;a=Math.min(a,X-sir);b=Math.max(b,X+sir);c=Math.min(c,Y-(i===N-1?1.95:1.50)*m);d=Math.max(d,Y+(se*1.05+.32*ce)*m)});return[a,b,c,d]};
     let lo=8,hi=90;for(let k=0;k<22;k++){const m=(lo+hi)/2,[a,b,c,d]=meraj(m);if(b-a<=W-2*L&&d-c<=Math.max(B-T_,120))hi=m;else lo=m}
     PRE.di=hi;const[a,b,c,d]=meraj(hi);PRE.sx=(a+b)/2-W/2;PRE.sy=(c+d)/2-(T_+B)/2}
-  function velkost(){W=innerWidth;H=innerHeight;if(rozloz()){rozmiestni();if(!vUvode){let_=null;Object.assign(S,{x:pos[akt][0],z:pos[akt][1],...udol(akt)});if(krok>=0)zastav(krok)}}
-    const dpr=Math.min(devicePixelRatio||1,MOB?1.75:2)*kval;r.setPixelRatio(dpr);r.setSize(W,H,false);cam.aspect=W/H;px.value=H*dpr*1.3;zmesti();if(vUvode&&!let_)Object.assign(S,PRE);else if(let_&&let_.b.v)let_.b={...PRE,i:let_.b.i}}
+  function velkost(){W=innerWidth;H=innerHeight;Z=MENU.zhora();if(rozloz()){rozmiestni();if(!vUvode){let_=null;Object.assign(S,{x:pos[akt][0],z:pos[akt][1],...udol(akt)});if(krok>=0)zastav(krok)}}
+    const dpr=Math.min(devicePixelRatio||1,MOB?1.75:2)*kval;r.setPixelRatio(dpr);r.setSize(W,H,false);cam.aspect=W/H;px.value=H*dpr*1.3;zmesti();if(vUvode&&!let_)Object.assign(S,dole?PRED():PRE);else if(let_&&let_.b.v)let_.b=dole?PRED():{...PRE,i:let_.b.i}}
   addEventListener('resize',velkost);velkost();document.fonts&&document.fonts.ready.then(()=>{rozpis();velkost()});
   let posun=0; // miesto, ktoré zaberá panel
   function kamera(){
     const mob=W<=820&&H>W*.9,posl=mob&&!vUvode&&akt===N-1,vrch=posl?62:0,vol=mob?H-($('panel').offsetHeight+80)-vrch:H,v=S.v;posun=mix(posun,vUvode?0:1,.06);
     const sx=mob?0:-(W>700?195:0)*posun*(W>1100||H<=620?1:.8),sy=mob?((H-vol)/2*.92-vrch*.96)*posun:0;
-    cam.setViewOffset(W,H,mix(sx,PRE.sx,v),mix(sy,PRE.sy,v),W,H);
+    cam.setViewOffset(W,H,mix(sx,PRE.sx,v)*(1-S.w),mix(sy,PRE.sy,v)*(1-S.w),W,H);
     const sirka=mob?W:W-390*posun,vyska=mob?mix(H,vol+(posl?-14:60),posun):H; // vrchol sa musí zmestiť do voľného miesta
-    const zv=mix(Math.max(1,H/vyska*.82,H*1.06/sirka),1,v),el=clamp(S.el+elP*(S.el<1?1:0),.14,1.52),di=S.di*zv,A=az+.10*Math.sin(u.uT.value*(v>.5?.16:.11))*(pokoj||S.el>1.2?0:mix(1,.2,v));cam.fov=mix(42,PRE.fov,v);u.uDi.value=PRE.di;u.uBl.value=2+Math.max(0,di-3.3);
+    const zv=mix(Math.max(1,H/vyska*.82,H*1.06/sirka),1,v),el=clamp(S.el+elP*(S.el<1?1:0),.14,1.52),di=S.di*zv,A=az+.10*Math.sin(u.uT.value*(v>.5?.16:.11))*(pokoj?0:mix(1,.2,v)*(1-hl(clamp((S.el-.8)/.4))));cam.fov=mix(mix(42,PRE.fov,v),Math.atan(H/2/Z.q/Z.D)*360/Math.PI,S.w);u.uDi.value=mix(PRE.di,Z.D,S.w);u.uW.value=S.w;u.uBl.value=2+Math.max(0,di-3.3);
     cam.position.set(S.x+Math.sin(A)*Math.cos(el)*di,S.ty+Math.sin(el)*di,S.z+Math.cos(A)*Math.cos(el)*di);cam.lookAt(S.x,S.ty,S.z);cam.updateMatrixWorld();kam.value.copy(cam.position)}
   // hora, ktorá by stála medzi kamerou a cieľom, sa ponorí do oblakov
   function zacla(i){if(vUvode||i===akt||S.el>1||(let_&&let_.typ==='cesta'&&let_.t<.55))return false;const dx=cam.position.x-S.x,dz=cam.position.z-S.z,l=Math.hypot(dx,dz)||1,px_=pos[i][0]-S.x,pz=pos[i][1]-S.z;if(stlpce===2&&S.v<.5&&pz<-1&&pz>-5&&Math.abs(px_)<1.6)return true; // na výšku by stála hneď za vrcholom
     const t=clamp((px_*dx+pz*dz)/l,0,l+1);return t>.9&&Math.hypot(px_-dx/l*t,pz-dz/l*t)<1.45}
   /* menovky nad mapou */
   let menN=-1;const men=[...$('mapa').children];
-  function menovky(){const uk=vUvode&&S.v>.93&&(!let_||let_.t>.8);if(uk!==ukaz){ukaz=uk;$('mapa').classList.toggle('vidno',uk)}if(S.v<.6)return;
+  function menovky(){const uk=vUvode&&!dole&&S.v>.93&&S.w<.03&&(!let_||let_.t>.8);if(uk!==ukaz){ukaz=uk;$('mapa').classList.toggle('vidno',uk)}if(S.v<.6)return;
     if(document.body.classList.contains('gl3')&&++menN%12)return;men.forEach((b,i)=>{const m=jednotka(cam,...pos[i]);if(Math.abs(m-(b.m||0))>.4){b.m=m;b.firstChild.style.width=(3.6*m).toFixed(1)+'px'}b.style.transform=`translate(${((bod.x+1)/2*W-1.8*b.m).toFixed(1)}px,${((1-bod.y)/2*H-1.8*b.m).toFixed(1)}px)`;b.classList.toggle('nad',i===nad)})}
   /* ak telefón nestíha, zníži sa rozlíšenie; ak to nepomôže, vráti sa späť */
   let sn=0,su=0,stare=0,hotovo=false;
@@ -273,18 +278,19 @@ function svet(){
     if(pr>.0186&&kval>.62){stare=pr;kval*=.8;velkost()}else stare=0}
   let min=0,start=0,fn=0;const YOLO=V.findIndex(v=>v.id==='yolo');
   let zahrej=4; // pod menu scéna stojí: nakreslí pár snímok, aby bola pripravená, a potom len po jednej posiela fotky do grafiky
-  function snimka(ms){requestAnimationFrame(snimka);if(window.STOJ){sn=su=0;return}if(MENU.je&&--zahrej<0){sn=su=0;if(fronta.length&&!(++fn%8))r.initTexture(fronta.shift());return}const t=ms/1000,dtS=t-min,dt=Math.min(dtS,.05);min=t;start+=dt;u.uT.value=pokoj?2:t;if(start>2)tempo(dtS);
+  function snimka(ms){requestAnimationFrame(snimka);if(window.STOJ){sn=su=0;return}if(MENU.je&&--zahrej<0){sn=su=0;if(fronta.length&&!(++fn%8))r.initTexture(fronta.shift());return}const t=ms/1000,dtS=t-min,dt=Math.min(dtS,.05);min=t;start+=dt;u.uT.value=pokoj?2:2+start;if(start>2)tempo(dtS);
     if(let_){let_.t+=dt/let_.d;const p=clamp(let_.t),a=let_.a,b=let_.b;
       if(let_.typ==='cesta'){const q=ease(clamp(p/.62));S.x=mix(a.x,b.x,q);S.z=mix(a.z,b.z,q);S.i=mix(a.i,b.i,q);S.v=mix(a.v,0,hl(clamp(p/.42)));
         const hore=hl(clamp(p/.42)),dole=hl(clamp((p-.62)/.38));for(const k of['el','di','ty'])S[k]=mix(mix(a[k],HORE[k],hore),b[k],dole);
         if(p>.60)vrchy[let_.n].ciel=1}
       else{const e=let_.typ==='let'?ease(p)*.5+hl(p)*.5:hl(p);for(const k of CISLA)if(k in b)S[k]=mix(a[k],b[k],e);S.di=a.di*Math.pow(b.di/a.di,e)}
       if(p>=1)let_=null}
-    az=mix(az,azC,1-Math.exp(-dt*7));elP=mix(elP,elC,1-Math.exp(-dt*7));u.uPre.value=S.v;kamera();
-    vrchy.forEach((v,i)=>{if(start>v.cakaj||!v.cakaj)v.r+=(v.ciel-v.r)*(1-Math.exp(-dt*(pokoj?99:2.3)));v.m.uniforms.uR.value=v.r;
-      v.p+=((zacla(i)?1:0)-v.p)*(1-Math.exp(-dt*(pokoj?99:3.2)));v.sk.position.y=pos[i][3]*S.v-1.7*v.p;v.sk.visible=v.p<.985;uP.value[i].z=v.p;
+    const dv=dole||!!let_&&let_.typ==='uvod'&&let_.t<.74;if(dv!==dvih)document.body.classList.toggle('dvih',dvih=dv);
+    az=mix(az,azC,1-Math.exp(-dt*7));elP=mix(elP,elC,1-Math.exp(-dt*7));u.uPre.value=S.v;kamera();rozostav();
+    vrchy.forEach((v,i)=>{if(start>v.cakaj||!v.cakaj)v.r+=(v.ciel-v.r)*(1-Math.exp(-dt*(pokoj?99:rast*(v.cakaj?clamp((start-v.cakaj)/1.1):1))));v.m.uniforms.uR.value=v.r;
+      v.p+=((zacla(i)?1:0)-v.p)*(1-Math.exp(-dt*(pokoj?99:3.2)));v.sk.position.set(XZ[i][0],pos[i][3]*S.v*(1-S.w)-1.7*v.p,XZ[i][1]);v.sk.visible=v.p<.985;uP.value[i].set(v.sk.position.x,v.sk.position.z,v.p);
       v.uN.value+=((vUvode&&nad===i?1:0)-v.uN.value)*(1-Math.exp(-dt*9));
-      v.sk.scale.setScalar(mix(1,pos[i][2],S.v)*(1+.045*v.uN.value));
+      v.sk.scale.setScalar(mix(1,pos[i][2],S.v*(1-S.w))*(1+.045*v.uN.value));
       v.med.forEach((e,k)=>{const zi=i===akt&&!vUvode&&!zhora&&v.r>.72+.04*k?1:0,ci=zi*(k===krok?1.28:krok<0?1:.72);e.s+=(ci-e.s)*(1-Math.exp(-dt*(pokoj?99:7)));e.gr.visible=e.s>.02;if(!e.gr.visible)return;e.gr.position.set(e.x,e.y*v.r*AMP,e.z);e.gr.scale.setScalar(e.s);e.ter.quaternion.copy(cam.quaternion)});
       const vz=clamp((v.r-.5)*2.2)*(1-S.v)*(v.med.length&&i===akt?0:1);v.vl.visible=vz>.02;v.vl.position.y=v.vh*v.r*AMP;v.vl.scale.setScalar(Math.max(vz,.001));
       const vid=S.v>.02||i===akt||pos[i][1]<cam.position.z&&Math.hypot(pos[i][0]-S.x,pos[i][1]-S.z)<9;v.oz.vidno(vid);if(v.sk.visible&&vid)v.oz.poh(pokoj?2:t,dt,{el:S.el,r:v.r,nad:vUvode&&nad===i,ukaz:ukaz&&v.r>.6,krok:i===akt&&krok>=0,tab:i===N-1&&i===akt&&!vUvode&&!zhora&&v.r>.8&&S.v<.6});
@@ -292,13 +298,15 @@ function svet(){
     obl.position.copy(cam.position).setY(0);more.forEach(m=>{m.position.x=S.x;m.position.z=S.z});
     u.uZrno.value=clamp(1-Math.abs(S.i-YOLO))*(1-S.v);doba(Math.min(1,S.i/(N-2)),S.v);menovky();r.render(sc,cam);
     if(fronta.length&&!(++fn%3))r.initTexture(fronta.shift())} // fotky idú do grafiky po jednej, nie všetky naraz pri otvorení hory
-  if(!pokoj&&!MENU.zacalo)vrchy.forEach((v,i)=>v.cakaj=1+i*.13);
-  const usad=()=>{vrchy.forEach(v=>{v.ciel=v.r=1;v.p=v.cakaj=0});azC=az=elC=elP=0;nad=-1;let_=null;Object.assign(S,PRE);posun=0;ukaz=false;$('mapa').classList.remove('vidno')};window.SCENA={usad};
-  if(MENU.zacalo)usad();else if(!pokoj){S={...PRE,el:1.5};let_={typ:'uvod',a:{...S},get b(){return PRE},set b(x){},t:-.18,d:3.6}}
+  // usad: pod menu ležia kávy tak ako na obrázku; vyrast: zdvihnú sa z nich hory a rozídu sa na svoje miesta; spat: naopak, pred návratom do menu
+  const usad=()=>{dole=true;vrchy.forEach(v=>{v.ciel=v.r=v.p=v.cakaj=0});azC=az=elC=elP=0;nad=-1;let_=null;Object.assign(S,PRED());posun=0;ukaz=false;$('mapa').classList.remove('vidno');document.body.classList.toggle('dvih',dvih=true)},
+    vyrast=()=>{dole=false;rast=2.7;azC=elC=0;if(pokoj){vrchy.forEach(v=>v.ciel=v.r=1);let_=null;Object.assign(S,PRE);return}vrchy.forEach((v,i)=>{v.ciel=1;v.cakaj=start+.35+i*.13});let_={typ:'uvod',a:{...S},b:{...PRE},t:-.14,d:4}},
+    spat=()=>{dole=true;rast=8;azC=elC=0;nad=-1;vrchy.forEach(v=>v.ciel=v.cakaj=0);let_={typ:'spat',a:{...S},b:PRED(),t:0,d:.85}};window.SCENA={usad,vyrast,spat};
+  usad();if(!MENU.zacalo)vyrast();
   r.compile(sc,cam);requestAnimationFrame(snimka);
   /* ťahanie otáča, rýchle potiahnutie prstom prejde na ďalší vrchol, ťuknutie vyberie horu alebo kávu */
   const vv=new THREE.Vector3;function trafa(x,y){let b=-1,m=1e9;vrchy[akt].med.forEach((e,k)=>{if(e.s<.3)return;vv.set(pos[akt][0]+e.x,e.y*vrchy[akt].r*AMP+.185*e.s,pos[akt][1]+e.z).project(cam);const d=Math.hypot((vv.x+1)/2*W-x,(1-vv.y)/2*H-y);if(d<m){m=d;b=k}});if(b<0)return b;const v=vrchy[akt].med[b];v.gr.getWorldPosition(vv);return m<Math.max(26,px.value/r.getPixelRatio()*.078*v.s/cam.position.distanceTo(vv)*.95)?b:-1}
-  const smer=new THREE.Vector3;function ktora(x,y){const o=cam.position,d=smer.set(x/W*2-1,1-y/H*2,.5).unproject(cam).sub(o).normalize();let b=-1,m=1e9;
+  const smer=new THREE.Vector3;function ktora(x,y){if(dole||S.w>.05)return -1;const o=cam.position,d=smer.set(x/W*2-1,1-y/H*2,.5).unproject(cam).sub(o).normalize();let b=-1,m=1e9;
     // lúč proti kužeľu hory: hľadá sa prvý bod pod obrysom
     for(let i=0;i<N;i++){const t0=(1.0-o.y)/d.y,t1=(-.3-o.y)/d.y;if(!(t1>0))continue;for(let k=0;k<=24;k++){const t=mix(Math.max(t0,0),t1,k/24),X=o.x+d.x*t-pos[i][0],Y=o.y+d.y*t-pos[i][3],Z=o.z+d.z*t-pos[i][1],vr=V[i].top,s=clamp(Y/.95),R=(1.08*(1-s)+.14*s)*pos[i][2];if(Math.hypot(X-vr[0]*s,Z-vr[1]*s)<R){if(t<m){m=t;b=i}break}}}return b}
   let P=null;const c=$('c');
@@ -307,13 +315,13 @@ function svet(){
     if(vUvode){azC=clamp(P.a-(e.clientX-P.x)*.0025,-.55,.55);elC=clamp(P.e+(e.clientY-P.y)*.002,-.16,.35);return}azC=P.a-(e.clientX-P.x)*.006;elC=clamp(P.e+(e.clientY-P.y)*.004,-.22,.75)});
   c.addEventListener('pointerup',e=>{if(!P)return;const dx=e.clientX-P.x;if(Math.hypot(dx,e.clientY-P.y)<8&&performance.now()-P.t<500){P=null;if(vUvode){const i=ktora(e.clientX,e.clientY);if(i>=0)chod(i);return}const k=trafa(e.clientX,e.clientY);if(k>=0)zastav(k);return}
     if(!vUvode&&e.pointerType==='touch'&&performance.now()-P.t<260&&Math.abs(dx)>60){azC=P.a;elC=P.e;dx<0?vpred():vzad()}P=null});c.addEventListener('pointercancel',()=>P=null);c.addEventListener('pointerleave',()=>{if(!P)nad=-1});
-  const rovno=()=>{azC=Math.round(azC/6.2832)*6.2832;elC=0;nad=-1;c.style.cursor=''},teraz=()=>vrchy.forEach(v=>v.cakaj=0);
+  const rovno=()=>{azC=Math.round(azC/6.2832)*6.2832;elC=0;nad=-1;c.style.cursor=''},teraz=()=>{dole=false;rast=2.3;vrchy.forEach(v=>v.cakaj=0)};
   return{let(z,i,hned,prvy){rovno();teraz();vrchy.forEach(v=>v.ciel=1);const b={x:pos[i][0],z:pos[i][1],i,...udol(i)};
       if(hned){Object.assign(S,b);vrchy.forEach(v=>v.r=1);posun=1;let_=null;return}
       if(prvy){S.i=i;let_={typ:'let',a:{...S},b,t:0,d:2.7};return}
       vrchy[i].ciel=0;let_={typ:'cesta',a:{...S},b,n:i,t:0,d:4.4}},
-    prehlad(hned){rovno();vrchy.forEach(v=>v.ciel=1);if(hned){Object.assign(S,PRE);let_=null;return}let_={typ:'let',a:{...S},b:{...PRE,i:S.i},t:0,d:2.4}},
-    zastav(k){const n=akt;rovno();vrchy[n].ciel=1;let b={x:pos[n][0],z:pos[n][1],...udol(n)};
+    prehlad(hned){rovno();teraz();vrchy.forEach(v=>v.ciel=1);if(hned){Object.assign(S,PRE);let_=null;return}let_={typ:'let',a:{...S},b:{...PRE,i:S.i},t:0,d:2.4}},
+    zastav(k){const n=akt;rovno();teraz();vrchy[n].ciel=1;let b={x:pos[n][0],z:pos[n][1],...udol(n)};
       if(k>=0){const e=vrchy[n].med[k];b={x:pos[n][0]+e.x,z:pos[n][1]+e.z,ty:e.y*AMP+.13,el:.40,di:1.28,v:0}}
       S.i=n;let_={typ:'krok',a:{...S},b,t:0,d:pokoj?.01:1.25}},
     pohlad(h){const n=akt;rovno();vrchy[n].ciel=h?0:1;S.i=n;let_={typ:'pohlad',a:{...S},b:{x:pos[n][0],z:pos[n][1],...(h?HORE:udol(n))},t:0,d:pokoj?.01:1.8}}}

@@ -17,6 +17,6 @@ $('sX').textContent=T.preskocit;$('sX').onclick=zatvor;$('sH').onclick=()=>posl(
 $('pomoc').setAttribute('aria-label',T.otvorit);$('pomoc').title=T.otvorit;$('pomoc').onclick=otvor;
 // samo sa ukáže, až keď sú hory naozaj vidno: menu je preč, obrázok sa rozplynul a nič iné nie je otvorené
 let bolo=false,caka;try{bolo=localStorage.getItem(KEY)==='1'}catch{}
-const B=document.body.classList,vidno=()=>B.contains('uvod')&&!B.contains('menu')&&!B.contains('cita')&&$('mObraz').hidden&&$('vstup').hidden&&!$('hrac').open;
+const B=document.body.classList,vidno=()=>B.contains('uvod')&&!B.contains('menu')&&!B.contains('cita')&&!B.contains('dvih')&&$('mObraz').hidden&&$('vstup').hidden&&!$('hrac').open;
 function skus(){clearTimeout(caka);if(!bolo&&!D.open&&vidno())caka=setTimeout(()=>!bolo&&vidno()&&otvor(),1100)}
 const O=new MutationObserver(skus);O.observe(document.body,{attributes:true,attributeFilter:['class']});for(const x of['mObraz','vstup'])O.observe($(x),{attributes:true,attributeFilter:['hidden']});skus()})();

@@ -6,11 +6,16 @@ let je=!priamo(),hotovo=false,spatky=false,cakaKnihu=false,A=[],smer=0,zrus=[],d
 document.title=TEXTY.nadpis;$('mPre').textContent='Menu';$('mHory').querySelector('b').textContent=TEXTY.nadpis;
 const neskor=(f,ms)=>zrus.push(setTimeout(f,ms)),ticho=()=>{zrus.forEach(clearTimeout);zrus=[]};
 // ---------- obrázok hôr: t = 0 v karte, t = 1 na celej obrazovke ----------
-// výrez pre každý obrázok: stred x, y a šírka, v podieloch prehľadu
-const VYREZ={2:[.705,.475,.46],3:[.70,.475,.48],4:[.765,.60,.465],5:[.69,.58,.36]};let kar=null;function rozmer(){const W=innerWidth,H=innerHeight,r=$('mHory').getBoundingClientRect(),pas=parseFloat(getComputedStyle($('mHory').querySelector('b')).height)||70,nw=I1.naturalWidth/1.2,nh=I1.naturalHeight/1.3,s=nw?Math.max(W/nw,H/nh):1,[fx,fy,fs]=VYREZ[(I1.currentSrc.match(/pohoria-(\d)/)||[0,4])[1]],iw=nw*s||W,ih=nh*s||H;
-  // stred výrezu padne do stredu okienka medzi oblakmi (42 % výšky karty); obrázok má po stranách 10 % a dole 30 % oblakov navyše
-  const S=r.width*.80/(fs*iw),x=(W-iw)/2+fx*iw,y=(H-ih)/2+fy*ih;kar={W,H,X:r.left,Y:r.top,w:r.width,h:r.height,S,cx:r.left+r.width/2-S*(x-W/2),cy:r.top+r.height*.42-S*(y-H/2)};IM.style.transformOrigin=x+'px '+y+'px';
-  if(nw)Object.assign(I1.style,{width:iw*1.2+'px',height:ih*1.3+'px',left:(W-iw)/2-iw*.1+'px',top:(H-ih)/2+'px'});
+// Obrázok sú skutočné kávy zhora, zo scény ho odfotí zdroj/zhora.js. p = miesta káv [x, z] od stredu, w a h = koľko miesta zaberú, iw a ih = koľko je na obrázku, sz = okolo ktorého miesta je výrez v karte.
+// Scéna v app.js začína z tých istých čísel (q = px na jednotku scény, D = výška kamery), preto obrázok a scéna presne sadnú na seba.
+const VYS=matchMedia('(max-width:820px) and (orientation:portrait)'),ZHORA={
+ s:{w:10.5,h:7.3,iw:17.6,ih:14.6,sz:0,p:[[.03,2.34],[-3.99,-.04],[-2.56,-2.33],[-2.67,2.22],[-.05,-2.24],[-1.26,-.06],[2.56,2.33],[3.99,.03],[1.27,.05],[2.66,-2.22]]},
+ v:{w:5.3,h:16.2,iw:13,ih:20,sz:2.29,p:[[-1.36,4.46],[.06,2.29],[-1.26,-.06],[-1.36,-4.48],[-.06,-2.3],[1.34,4.58],[-.06,6.83],[1.27,.05],[1.35,-4.46],[.06,-6.83]]}};
+function zhora(){const z=ZHORA[VYS.matches?'v':'s'],W=innerWidth,H=innerHeight;return{...z,D:18,q:window.ZHORA_Q||Math.max(Math.min(W/z.w,H/z.h),W/z.iw,H/z.ih)}}
+let kar=null;function rozmer(){const W=innerWidth,H=innerHeight,r=$('mHory').getBoundingClientRect(),pas=parseFloat(getComputedStyle($('mHory').querySelector('b')).height)||70,z=zhora(),iw=z.iw*z.q,ih=z.ih*z.q;
+  // medzi oblakmi (stred okienka je v 42 % výšky karty) vidno len kúsok, krajné kávy sa strácajú v papieri; po stlačení sa ukážu všetky
+  kar={W,H,X:r.left,Y:r.top,w:r.width,h:r.height,S:r.width*1.04/(z.w*z.q),cx:r.left+r.width/2,cy:r.top+r.height*.42};kar.cy-=kar.S*z.sz*z.q;
+  Object.assign(I1.style,{width:iw+'px',height:ih+'px',left:(W-iw)/2+'px',top:(H-ih)/2+'px'});
   const k=$('mKniha').getBoundingClientRect(),dva=W>=900&&H>=520,sir=dva?Math.min(.44*W,580)+9:Math.min(W-16,540)+8,vys=dva?Math.min(H-78,740)+18:H-114,p=Math.min(.92,Math.max(.68,sir/vys)),mv=(k.height-pas)*.75,v=Math.min(mv,k.width*.72/p),ks=v*p,q=ks/sir,f=Math.min(58,Math.max(38,.07*Math.min(W,H)));
   M.style.setProperty('--ks',ks.toFixed(1)+'px');M.style.setProperty('--kv',v.toFixed(1)+'px');M.style.setProperty('--kf',Math.max(17,f*q).toFixed(1)+'px')}
 const snim=e=>{const k=kar,X=mix(k.X,0,e),Y=mix(k.Y,0,e),sx=mix(k.w/k.W,1,e),sy=mix(k.h/k.H,1,e),S=mix(k.S,1,e),cx=mix(k.cx,k.W/2,e),cy=mix(k.cy,k.H/2,e);
@@ -23,17 +28,18 @@ function stavba(){rozmer();poloz(0);const a=[],b=[],n=36;for(let i=0;i<=n;i++){c
   A.forEach(x=>x.pause());A[0].onfinish=()=>smer>0?vnutri():vonku()}
 function let_(s){if(!A.length){stavba();if(s<0)A.forEach(x=>x.currentTime=DLHO)}smer=s;A.forEach(x=>{x.playbackRate=s;x.play()})}
 const konec=()=>{A.forEach(x=>x.cancel());A=[];smer=0};
-// obrázok zakryl obrazovku: rozbehne sa scéna a obrázok sa v nej rozplynie
+// obrázok zakryl obrazovku: pod ním je scéna s tými istými kávami, obrázok zmizne a z káv vyrastú hory
 function vnutri(){je=false;B.classList.remove('menu');O.classList.add('von');O.style.borderRadius=0;$('doMenu').focus({preventScroll:true});ZVUK.stav_();
-  (function cakaj(){if(!hotovo)return neskor(cakaj,60);neskor(()=>{O.style.transition=`opacity ${pokoj?1:520}ms`;O.style.opacity=0;neskor(()=>{schovaj()},pokoj?20:560)},90)})()}
+  (function cakaj(){if(!hotovo)return neskor(cakaj,60);neskor(()=>{O.style.transition=`opacity ${pokoj?1:300}ms`;O.style.opacity=0;window.SCENA&&SCENA.vyrast();neskor(()=>{schovaj()},pokoj?20:340)},90)})()}
 function schovaj(){konec();O.hidden=true;O.classList.remove('von');O.style.opacity=O.style.transition=O.style.borderRadius=''}
 function vonku(){konec();poloz(0);dychaj();$('mHory').focus({preventScroll:true})}
 const naMenu=()=>{je=true;B.classList.add('menu');SCENA_usad()},SCENA_usad=()=>window.SCENA&&SCENA.usad();
 function otvorHory(){if(!je){if(spatky){spatky=false;ticho();vnutri()}return}if(smer>0)return;ticho();if(pokoj){rozmer();poloz(1);$('mClony').style.opacity=0;O.animate([{opacity:0},{opacity:1}],220).onfinish=vnutri;return}let_(1)}
-// späť: živá scéna sa prekryje obrázkom a ten sa zmenší do karty
-function ukaz(){if(je){if(smer>0)let_(-1);return}if(spatky)return;ticho();O.hidden=false;$('mClony').style.opacity='';
+// späť: hory sa v scéne zložia do káv, prekryje ich ten istý obrázok a zmenší sa do karty
+function ukaz(){if(je){if(smer>0)let_(-1);return}if(spatky)return;ticho();$('mClony').style.opacity='';
   if(pokoj){schovaj();O.hidden=false;naMenu();rozmer();vonku();O.animate([{opacity:0},{opacity:1}],220);return}
-  const bol=A.length;O.classList.add('von');O.style.borderRadius=0;if(!bol){O.style.transition='none';O.style.opacity=0;stavba();A.forEach(x=>x.currentTime=DLHO);O.offsetWidth}O.style.transition='opacity .28s';O.style.opacity=1;
+  if(!A.length&&window.SCENA){spatky=true;SCENA.spat();neskor(prekry,860)}else prekry()}
+function prekry(){O.hidden=false;const bol=A.length;O.classList.add('von');O.style.borderRadius=0;if(!bol){O.style.transition='none';O.style.opacity=0;stavba();A.forEach(x=>x.currentTime=DLHO);O.offsetWidth}O.style.transition='opacity .28s';O.style.opacity=1;
   spatky=true;neskor(()=>{spatky=false;naMenu();O.classList.remove('von');O.style.opacity=O.style.transition=O.style.borderRadius='';let_(-1)},300)}
 // hneď preč z menu, napríklad z knižky rovno na horu
 function skry(){if(!je)return;ticho();je=false;B.classList.remove('menu');nadych();schovaj()}
@@ -68,4 +74,4 @@ function nacitaj(){if(nacitaj.bolo)return;nacitaj.bolo=true;const S=M.dataset.po
   // jeden po druhom; keď spojenie vypadne, skúsi ten istý súbor znova; bez náhľadov z foto/ sa zaobíde
   (function dalsi(i,pokus){if(i===S.length){hotovo=true;if(naHory()||!priamo())podla();if(cakaKnihu)otvorKnihu();return}const s=document.createElement('script');s.src=S[i];s.onload=()=>dalsi(i+1,0);s.onerror=()=>{s.remove();if(pokus>1&&/^foto\//.test(S[i]))return dalsi(i+1,0);if(pokus<5)setTimeout(()=>dalsi(i,pokus+1),300*(pokus+1))};B.append(s)})(0,0)}
 const poKresleni=()=>requestAnimationFrame(()=>setTimeout(nacitaj,je?60:0));je&&document.fonts?document.fonts.ready.then(poKresleni):poKresleni();setTimeout(nacitaj,1500);
-return{hory,spat,podla,skry,zatvorKnihu,otvorKnihu,zacalo,get je(){return je}}})();
+return{zhora,get spatky(){return spatky},hory,spat,podla,skry,zatvorKnihu,otvorKnihu,zacalo,get je(){return je}}})();

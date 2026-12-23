@@ -25,6 +25,8 @@ body:not(.menu) #menu{visibility:hidden}
 #mDoska svg{width:var(--kz,36%);fill:#fbe6c0}
 @media(hover:hover){#mKniha:hover #mDoska{transform:rotateY(-17deg)}}
 .sKnizkou .karta,.sKnizkou #mObraz{opacity:0}#mObraz{transition:opacity .35s}#zvuk{transition:opacity .5s}body:has(#menu.sKnizkou) #zvuk{opacity:0}#menu.sKnizkou .karta,#menu#menu.sKnizkou #mObraz{transition:opacity .55s .28s}#menu.letiKniha #mKn{visibility:hidden}
+/* kým z káv rastú hory, nápisy počkajú */
+.dvih #intro{opacity:0;visibility:hidden}
 /* pod menu je prehľad vypnutý */
 .menu :is(#intro,#mapa,#domov,#pohlad,#panel,#nav,#piesen,#knizka,#doMenu,#vstup){opacity:0!important;visibility:hidden!important;pointer-events:none}
 #piesen,#doMenu{transition:opacity .5s}
