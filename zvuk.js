@@ -1,6 +1,6 @@
-// Zvuk: vlastná hudba každej hory (hudba/*.m4a zloží zdroj/hudba.py, tri nahrávky pripraví zdroj/nahravky.py), prelínanie, zvuk ťuknutia a prehrávač YouTube na tlačidlo.
+// Zvuk: vlastná hudba každej hory (hudba/*.m4a pripraví zdroj/nahravky.py), prelínanie, zvuk ťuknutia a prehrávač YouTube na tlačidlo.
 window.ZVUK=(()=>{const $=i=>document.getElementById(i),T=TEXTY.hudba,P=TEXTY.piesne,KEY='kavove-pohorie-ticho',SUBOR=location.protocol==='file:';
-const DLZKA={uvod:44.6512,vsrdci:57.8389,tulipan:63.1781,vrstvy:58.2,vlny:42.6667,srdce:45,kridla:41.1429,rozeta:34.2857,labut:45,yolo:38.4,nas:32.5424},OKRAJ=.12,PRECHOD=2.6,HLAS=.62;
+const DLZKA={uvod:161.3000,vsrdci:57.8389,tulipan:63.1781,vrstvy:58.2,vlny:59.7240,srdce:60.1172,kridla:62.7344,rozeta:62.6118,labut:63.8944,yolo:62.6935,nas:65.2117},OKRAJ=.12,PRECHOD=2.6,HLAS=.62;
 const STUPNE=[0,2,4,7,9,12,14,16,19];let C,hlavny,efekty,ciel='uvod',hra=null,ticho=false,vPrehravaci=false,gesto=false,hralo=false,sum;const pamat=new Map;
 try{ticho=localStorage.getItem(KEY)==='1'}catch{}
 const chce=()=>C&&!ticho&&!vPrehravaci&&!document.hidden,bezi=()=>chce()&&(gesto||hralo);
