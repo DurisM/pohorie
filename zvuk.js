@@ -4,7 +4,7 @@ const DLZKA={uvod:161.3000,vsrdci:57.8389,tulipan:63.1781,vrstvy:58.2,vlny:59.72
 const STUPNE=[0,2,4,7,9,12,14,16,19];let C,hlavny,efekty,ciel='uvod',hra=null,ticho=false,vPrehravaci=false,gesto=false,hralo=false,sum;const pamat=new Map;
 try{ticho=localStorage.getItem(KEY)==='1'}catch{}
 const chce=()=>C&&!ticho&&!vPrehravaci&&!document.hidden,bezi=()=>chce()&&(gesto||hralo);
-function popis(){const z=$('zvuk'),zap=!ticho,t=zap?T.vypnut:T.zapnut;z.classList.toggle('vyp',!zap);z.setAttribute('aria-label',t);z.setAttribute('aria-pressed',zap);z.title=t;
+function popis(){const zap=!ticho,t=zap?T.vypnut:T.zapnut;for(const z of[$('zvuk'),$('kZvuk')]){z.classList.toggle('vyp',!zap);z.setAttribute('aria-label',t);z.setAttribute('aria-pressed',zap);z.title=t}
   const p=P[ciel];$('piesen').hidden=!p;if(p){$('piesen').querySelector('span').textContent=p.nazov;$('piesen').setAttribute('aria-label','Twenty One Pilots: '+p.nazov)}}
 // Pamäť telefónu: rozbalené sú najviac tri slučky naraz
 function nacitaj(id){if(pamat.has(id)){const p=pamat.get(id);pamat.delete(id);pamat.set(id,p);return p}
@@ -47,9 +47,9 @@ function otvor(){const p=P[ciel];if(!p)return;vPrehravaci=true;stav();$('hracN')
   api().then(()=>{if(!$('hrac').open||$('hracR')!==r)return;ytCas=setInterval(()=>{try{const t=yt.getCurrentTime();if(t>=p.po-.3&&t<p.po+2)yt.seekTo(p.od,true)}catch{}},400);yt=new YT.Player(r,{events:{onError:nejde,onStateChange:e=>{if(e.data===0)e.target.loadVideoById({videoId:p.video,startSeconds:p.od,endSeconds:p.po})}}})}).catch(nejde)}
 $('hrac').addEventListener('close',()=>{clearInterval(ytCas);try{yt&&yt.destroy()}catch{}yt=null;$('hracV').replaceChildren();vPrehravaci=false;stav()});
 $('vstup').firstChild.textContent=T.vstup;$('hracZ').onclick=()=>$('hrac').close();$('hrac').onclick=e=>{if(e.target===$('hrac'))$('hrac').close()};$('piesen').onclick=otvor;
-$('zvuk').onclick=()=>{ticho=C&&!gesto&&!hralo?false:!ticho;gesto=true;if(!C)spusti();try{ticho?localStorage.setItem(KEY,'1'):localStorage.removeItem(KEY)}catch{}stav()};
+$('zvuk').onclick=$('kZvuk').onclick=()=>{ticho=C&&!gesto&&!hralo?false:!ticho;gesto=true;if(!C)spusti();try{ticho?localStorage.setItem(KEY,'1'):localStorage.removeItem(KEY)}catch{}stav()};
 // iPhone dovolí zvuk až po ťuknutí: prvé ťuknutie kdekoľvek hudbu pustí. Kým ťuknutie povie, na ktorú horu sa ide, chvíľu počká.
-const prve=e=>{if(e.target.closest&&e.target.closest('#zvuk,#hrac'))return;if(!C)spusti();if(!C||ticho)return;if(!gesto){gesto=true;setTimeout(stav,30)}if(C.state!=='running'&&!vPrehravaci)C.resume().catch(()=>{})};
+const prve=e=>{if(e.target.closest&&e.target.closest('#zvuk,#kZvuk,#hrac'))return;if(!C)spusti();if(!C||ticho)return;if(!gesto){gesto=true;setTimeout(stav,30)}if(C.state!=='running'&&!vPrehravaci)C.resume().catch(()=>{})};
 for(const u of['pointerup','touchend','click','keydown'])addEventListener(u,prve,{capture:true,passive:true});
 document.addEventListener('visibilitychange',stav);addEventListener('pagehide',()=>C&&C.suspend().catch(()=>{}));
 spusti();popis();return{na,tuk,list,stav_:stav,get stav(){return{ciel,hra:hra&&hra.id,gesto,hralo,uroven:hra?uroven(hra):0,ctx:C&&C.state,ticho,hlasitost:hlavny&&hlavny.gain.value,pamat:[...pamat.keys()]}},get C(){return C},get hlavny(){return hlavny}}})();

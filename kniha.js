@@ -148,7 +148,7 @@ const strana=q=>{const s=S[q]();s.dataset.c=q;s.append(e('i','cislo',{text:q?Str
 const NAZ=q=>q<1?'Ako na to':q<2?'Obsah':q<3?'Mlieko':q<4?'Ruky':q<4+2*N.tvary.length?N.tvary[(q-4)>>1].nazov:q<S.length-1?N.volna.nadpis:N.zdroje.nadpis;
 // tlačidlo dole v strede na telefóne: akcia strany, inak čo nasleduje
 function hlavne(){const b=$('kHlav'),h=aktivna&&aktivna.hlavne;if(h){b.textContent=h[0];b.onclick=h[1]}else{const n=i>=S.length-1?1:i===1?4:i+1;b.textContent=i===1?'Začať bodkou':NAZ(n);b.onclick=()=>chodNa(n)}}
-const zobraz=()=>{const v=[...L.children,...R.children],a=v.find(s=>s.ukaz);aktivna=null;if(a)a.ukaz();const q=i-4;$('kCis').textContent=q>=0&&q<2*N.tvary.length?`Kresba ${(q>>1)+1} z ${N.tvary.length}`:'';hlavne();$('kSpat').disabled=dva?i<2:i<1;$('kDalej').disabled=dva?i>=S.length-2:i>=S.length-1};
+const zobraz=()=>{const v=[...L.children,...R.children],a=v.find(s=>s.ukaz);aktivna=null;if(a)a.ukaz();const q=i-4;$('kCis').innerHTML=q>=0&&q<2*N.tvary.length?`<b><span>Kresba </span>${(q>>1)+1} z ${N.tvary.length}</b>`:'';hlavne();$('kSpat').disabled=dva?i<2:i<1;$('kDalej').disabled=dva?i>=S.length-2:i>=S.length-1};
 function poloz(){const m=[...L.children,...R.children],d=q=>m.find(s=>+s.dataset.c===q)||strana(q);if(dva){const z=i-i%2,a=d(z),b=d(z+1);L.replaceChildren(a);R.replaceChildren(b)}else{const a=d(i);L.replaceChildren();R.replaceChildren(a)}zobraz()}
 // ďalšie ťuknutie počas listovania dokončí rozbehnutý list hneď
 let doloz=null;

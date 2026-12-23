@@ -6,8 +6,10 @@
 #sova .noha{transition:transform .2s;transform:translateY(-3px)}#sova.sedi .noha{transform:none}
 #sova .hlava{transform-origin:0 -58px}#sova.sedi .hlava{animation:sHlava 3.4s ease-in-out infinite}@keyframes sHlava{0%,18%,100%{transform:none}28%,46%{transform:rotate(-13deg)}58%,80%{transform:rotate(11deg)}}
 #sova .oci{transform-origin:0 -75px;animation:sZmurk 3.1s infinite}@keyframes sZmurk{0%,93%,100%{transform:none}96%{transform:scaleY(.08)}}
+#sova[hidden]{display:none}
 #sovaTuk{position:absolute;width:max(46px,calc(var(--v)*.8));height:calc(var(--v)*1.06);left:0;bottom:-6px;transform:translateX(-50%);border-radius:40%;touch-action:manipulation}#sova.sedi #sovaTuk{pointer-events:auto}
-#sovaBub{position:absolute;left:calc(100% + 9px);top:22%;padding:.38em .62em .2em;border-radius:14px;background:var(--pena);color:#6b2a22;font-weight:600;font-size:clamp(15px,calc(var(--v)*.24),21px);line-height:1;white-space:nowrap;box-shadow:0 4px 12px #1b131055;opacity:0;transition:opacity .2s}#sova.sedi #sovaBub{opacity:1;transition:opacity .3s .25s}
+#sovaBub{position:absolute;left:calc(100% + 9px);top:36%;transform:translateY(-50%);padding:.38em .62em .2em;border-radius:14px;background:var(--pena);color:#6b2a22;font-weight:600;font-size:clamp(15px,calc(var(--v)*.24),21px);line-height:1;white-space:nowrap;box-shadow:0 4px 12px #1b131055;opacity:0;transition:opacity .2s}#sova.sedi #sovaBub{opacity:1;transition:opacity .3s .25s}
+#sova.chytena:not(.pyta) #sovaBub{opacity:0;pointer-events:none;transition:opacity .3s}
 #sovaBub::after{content:"";position:absolute;right:calc(100% - 1px);top:50%;margin-top:-7px;border:7px solid transparent;border-right-color:var(--pena);border-left:0}
 #sovaOkno{margin:auto;border:0;padding:32px 32px 28px;width:min(90vw,460px);max-height:min(88dvh,680px);overflow-y:auto;background:var(--tabula);color:var(--atrament);border-radius:6px;box-shadow:0 24px 70px #1b1310a0;text-align:center}
 #sovaOkno[open]{animation:sPrid .45s cubic-bezier(.2,.8,.3,1)}#sovaOkno::backdrop{background:#1b131094}
@@ -18,4 +20,6 @@
 #sovaOkno .lesk{animation:sLesk 1.7s ease-in-out infinite alternate}#sovaOkno .lesk:nth-of-type(even){animation-delay:-1.1s}@keyframes sLesk{from{opacity:.25}to{opacity:1}}
 @media(max-height:460px){#sovaOkno{padding:16px 24px 14px}#sovaOkno svg{height:38dvh;margin-top:8px}#sovaOkno .tlac{margin-top:10px}#kniha #sovaOkno h2{font-size:27px;margin-bottom:4px}#kniha #sovaOkno p{font-size:19px}}
 @media(prefers-reduced-motion:reduce){#sova *,#sovaOkno,#sovaOkno *{animation:none!important}}
-@media(max-width:350px){#sovaBub{font-size:13px;left:calc(100% + 6px);padding-inline:.5em}}
+/* na telefóne je medzi záložkami málo miesta: otázka sa zalomí, na užšom je bublina pod sovou */
+@media(max-width:560px){#sovaBub{white-space:normal;width:max-content;max-width:5.9em;text-align:center;font-size:13px}}
+@media(max-width:389px){#sovaBub{left:50%;top:calc(100% + 5px);transform:translateX(-50%);white-space:nowrap;max-width:none}#sovaBub::after{right:auto;left:calc(50% - 7px);top:auto;bottom:calc(100% - 1px);margin:0;border:7px solid transparent;border-bottom-color:var(--pena);border-top:0}#kniha:has(#sova.sedi) #kCis{visibility:hidden}}

@@ -1,5 +1,5 @@
 // Sova v knižke latte artu: kým je knižka otvorená, lieta okolo a pred prstom či myšou uhne. Raz za čas si sadne na horný okraj knižky a má bublinu „Chyť ma!“.
-// Pri prvom pokuse uletí, keď si sadne znova, ťuknutie otvorí okienko s výhrou. Texty sú v texty.js (sova), vzhľad v sova.css.
+// Pri prvom pokuse uletí, keď si sadne znova, ťuknutie otvorí okienko s výhrou. Potom už len sedí a občas sa spýta, či ju chce znova naháňať; ťuknutie na ňu začne odznova. Texty sú v texty.js (sova), vzhľad v sova.css.
 (()=>{const T=TEXTY.sova,$=i=>document.getElementById(i),K=$('kniha'),S=$('kTelo');
 const pokoj=matchMedia('(prefers-reduced-motion:reduce)').matches,nah=(a,b)=>a+Math.random()*(b-a),medzi=(x,a,b)=>Math.max(a,Math.min(b,x));
 const e=(t,i,h)=>{const x=document.createElement(t);x.id=i;if(h)x.innerHTML=h;return x},obe=f=>f+`<g transform="scale(-1 1)">${f}</g>`;
@@ -27,10 +27,10 @@ nadpis.textContent=T.nadpis;text.textContent=T.text;zavri.textContent=T.zavriet;
 K.append(O,D);const zrenice=O.querySelector('.zrenice');
 
 
-let stav='leti',x=0,y=0,vx=0,vy=0,cx=0,cy=0,novyCiel=0,zmena=0,cas=0,pred=0,strana=1,z={},mys=null,mysDo=0,V=80,skusene=false,prave=-1e4,ram=0,vzlietla=0;
-const rozmer=()=>{V=medzi(S.offsetTop-6,58,104);O.style.setProperty('--v',V+'px')};
+let stav='leti',x=0,y=0,vx=0,vy=0,cx=0,cy=0,novyCiel=0,zmena=0,cas=0,pred=0,strana=1,z={},mys=null,mysDo=0,V=80,skusene=false,prave=-1e4,ram=0,vzlietla=0,chytena=false,pytaj=0,sirka=0;
+const rozmer=()=>{V=medzi(S.offsetTop-6,58,104);O.style.setProperty('--v',V+'px');const b=tuk.firstChild,t=b.textContent;b.textContent=T.bublina;sirka=b.offsetWidth;b.textContent=t};
 // miesto na hornom okraji knižky medzi záložkami Obsah a Zavrieť, aby ostali voľné aj s bublinou
-const bidlo=()=>{const w=Math.max(46,V*.8)/2,a=$('kObsah').getBoundingClientRect().right+w+4,b=$('kZavri').getBoundingClientRect().left-w-tuk.firstChild.offsetWidth-18;return{x:strana<0||b<a?a:b,y:Math.max(S.offsetTop-4,V*1.03)}};
+const bidlo=()=>{const w=Math.max(46,V*.8)/2,a=$('kObsah').getBoundingClientRect().right+w+4,b=$('kVpravo').getBoundingClientRect().left-w-sirka-18;return{x:strana<0||b<a?a:b,y:Math.max(S.offsetTop-4,V*1.03)}};
 // lieta po obvode: vyberá miesta pri krajoch obrazovky a radšej nejde cez stred, kde sa číta
 function vyberCiel(){const W=innerWidth,H=innerHeight,m=V*.45;let naj=-1e9;
   for(let i=0;i<10;i++){const n=Math.random()*4|0,a=n<2?nah(m,W-m):n===2?m*.4:W-m*.4,b=n===0?V:n===1?H-6:nah(V,H-6),sx=((a+x)/2-W/2)/W,sy=((b+y-V)/2-H/2)/H,s=Math.min(.35,Math.hypot(sx,sy))*4+Math.min(1,Math.hypot(a-x,b-y)/(Math.min(W,H)*.5))+(mys&&cas<mysDo?Math.min(1.5,Math.hypot(a-mys.x,b-mys.y)/200):0)+Math.random()*.5;if(s>naj){naj=s;cx=a;cy=b}}
@@ -46,19 +46,27 @@ function let_(d){if(cas>novyCiel||Math.hypot(cx-x,cy-y)<V*.6)vyberCiel();
 function pristan(){const t=Math.min(1,(cas-z.od)/z.T),b=bidlo(),a=t*t,c=a*t,h=2*c-3*a+1,i=c-2*a+t,j=3*a-2*c,k=c-a,px=x;// plynulá krivka z letu na okraj, posledný kúsok zhora
   x=h*z.x+i*z.T*z.vx+j*b.x;y=h*z.y+i*z.T*z.vy+j*b.y+k*z.T*V*.6;vx=(x-px)*60;if(t===1){nastav('sedi');zmena=cas+7}}
 function snimka(t){ram=requestAnimationFrame(snimka);const d=medzi((t-pred)/1000,0,.05);pred=t;cas+=d;
-  if(stav==='leti')let_(d);else if(stav==='pristava')pristan();else{const b=bidlo();x=b.x;y=b.y;if(D.open)zmena=cas+.7;else if(cas>zmena&&!pokoj)vzlet()}
+  if(stav==='leti')let_(d);else if(stav==='pristava')pristan();else{const b=bidlo();x=b.x;y=b.y;if(chytena){const o=!D.open&&cas>pytaj;O.classList.toggle('pyta',o);if(D.open)pytaj=cas+4;else if(cas>pytaj+5)pytaj=cas+nah(13,20)}else if(D.open)zmena=cas+.7;else if(cas>zmena&&!pokoj)vzlet()}
   const sedi=stav==='sedi',nakl=sedi?0:medzi(vx/16,-24,24),let1=sedi?0:stav==='pristava'?Math.max(0,1-(cas-z.od)/z.T):Math.min(1,cas-vzlietla),hlbka=1+(.22+.1*Math.sin(cas*.9))*medzi(let1,0,1);
   O.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${nakl.toFixed(1)}deg) scale(${hlbka.toFixed(3)})`;
   const m=mys&&cas<mysDo?mys:null,gx=m?m.x-x:sedi?0:vx,gy=m?m.y-y+V*.6:sedi?0:vy,g=Math.hypot(gx,gy);zrenice.style.transform=g>1?`translate(${(gx/g*3).toFixed(1)}px,${(gy/g*2.6).toFixed(1)}px)`:''}
 for(const u of['pointermove','pointerdown'])addEventListener(u,v=>{mys={x:v.clientX,y:v.clientY};mysDo=cas+(v.pointerType==='mouse'?3:.7)},{passive:true});
 // prvý pokus: uletí a o chvíľu si sadne znova
 function uhni(){skusene=true;if(pokoj){strana*=-1;return}vzlet();zmena=cas+nah(6,9)}
-tuk.addEventListener('pointerdown',()=>{if(stav!=='sedi')return;if(skusene)zmena=Math.max(zmena,cas+1.2);else{uhni();prave=performance.now()}});// pri druhom pokuse neodletí spod prsta uprostred ťuknutia
-tuk.onclick=()=>{if(stav!=='sedi'||D.open||performance.now()-prave<700)return;if(skusene)D.showModal();else uhni()};
+// po výhre ostane sedieť vľavo pri záložke Obsah, kde nezakrýva číslo kresby
+function chyt(){chytena=true;D.showModal();O.classList.add('chytena');tuk.firstChild.textContent=T.znova}
+D.addEventListener('close',()=>{if(!K.open||!chytena)return;pytaj=cas+5;if(strana>0){strana=-1;if(!pokoj){z={x,y,vx:-120,vy:-160,od:cas,T:1.3};nastav('pristava')}}});
+function znova(){chytena=skusene=false;O.classList.remove('chytena','pyta');tuk.firstChild.textContent=T.bublina;if(!pokoj){vzlet();zmena=cas+nah(7,10)}}
+tuk.addEventListener('pointerdown',()=>{if(stav!=='sedi')return;if(chytena){znova();prave=performance.now()}else if(skusene)zmena=Math.max(zmena,cas+1.2);else{uhni();prave=performance.now()}});// pri druhom pokuse neodletí spod prsta uprostred ťuknutia
+tuk.onclick=()=>{if(stav!=='sedi'||D.open||performance.now()-prave<700)return;if(chytena)znova();else if(skusene)chyt();else uhni()};
 zavri.onclick=()=>D.close();D.addEventListener('click',v=>{if(v.target===D)D.close()});D.addEventListener('keydown',v=>v.stopPropagation());// šípky pod okienkom nelistujú
 // lieta, len kým je knižka otvorená; po otvorení počká, kým sa odklopí obálka
-function start(){cancelAnimationFrame(ram);rozmer();cas=vzlietla=0;mys=null;mysDo=0;x=-V*2;y=innerHeight*.35;vx=200;vy=-40;vyberCiel();zmena=nah(9,12);O.style.transform=`translate(${-V*3}px,0)`;nastav(pokoj?'sedi':'leti');setTimeout(()=>{if(!K.open)return;cancelAnimationFrame(ram);ram=requestAnimationFrame(t=>{pred=t;snimka(t)})},pokoj?0:1500)}
+function start(hned){cancelAnimationFrame(ram);rozmer();cas=vzlietla=0;mys=null;mysDo=0;x=-V*2;y=innerHeight*.35;vx=200;vy=-40;vyberCiel();zmena=nah(9,12);O.style.transform=`translate(${-V*3}px,0)`;if(chytena){strana=-1;pytaj=5}nastav(pokoj||chytena?'sedi':'leti');setTimeout(()=>{if(!K.open||vypnuta)return;cancelAnimationFrame(ram);ram=requestAnimationFrame(t=>{pred=t;snimka(t)})},pokoj||hned?0:1500)}
 function stop(){cancelAnimationFrame(ram);if(D.open)D.close();nastav('leti');O.style.transform=`translate(${-V*3}px,0)`}
-new MutationObserver(()=>K.open?start():stop()).observe(K,{attributes:true,attributeFilter:['open']});
-addEventListener('resize',()=>K.open&&rozmer());if(K.open)start();
+// tlačidlo vpravo hore v knižke, voľba sa pamätá
+const KEY='kavove-pohorie-sova',B=$('kSova');let vypnuta=false;try{vypnuta=localStorage.getItem(KEY)==='0'}catch{}
+function prepinac(){const t=vypnuta?T.zapnut:T.vypnut;B.classList.toggle('vyp',vypnuta);B.setAttribute('aria-pressed',!vypnuta);B.setAttribute('aria-label',t);B.title=t;O.hidden=vypnuta}
+B.onclick=()=>{vypnuta=!vypnuta;try{vypnuta?localStorage.setItem(KEY,'0'):localStorage.removeItem(KEY)}catch{}prepinac();vypnuta?stop():start(true)};prepinac();B.hidden=false;
+new MutationObserver(()=>K.open&&!vypnuta?start():stop()).observe(K,{attributes:true,attributeFilter:['open']});
+addEventListener('resize',()=>K.open&&rozmer());if(K.open&&!vypnuta)start();
 })();
