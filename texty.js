@@ -10,6 +10,8 @@ window.TEXTY = {
     nadpis: `Ešte chvíľu`, text: `Stránka sa otvorí 23. decembra o 23:59.`,
     hotovo: `Už je čas`, hotovoText: `Stránka je otvorená.`, vstup: `Vstúpiť`,
     hudba: `Ťukni a zahrá hudba`, hudbaMys: `Klikni a zahrá hudba`,
+    // sova, ktorá lieta okolo šálky: bublina, keď si sadne, a okienko, keď ju niekto na druhý pokus chytí
+    sova: { bublina: `Chyť ma!`, nadpis: `Myslíš si, že toto je nejaký skrytý odkaz?`, text: `No vôbec. Počkaj si ešte.`, zavriet: `Zavrieť` },
     dni: [`deň`, `dni`, `dní`], hodiny: [`hodina`, `hodiny`, `hodín`], minuty: [`minúta`, `minúty`, `minút`], sekundy: [`sekunda`, `sekundy`, `sekúnd`],
   },
 
