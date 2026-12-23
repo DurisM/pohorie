@@ -1,13 +1,19 @@
 (()=>{'use strict';
 const $=i=>document.getElementById(i),D=POHORIE,V=D.vrcholy,N=V.length,M=D.m,T=TEXTY,AMP=.86;
-const ZNACKY={srdce:'#c8262c',tulipan:'#1f5fa8',rozeta:'#2c7a3f',labut:'#e9b61c',nas:'#c8262c'};
+const ZNACKY={srdce:'#c8262c',tulipan:'#1f5fa8',rozeta:'#2c7a3f',labut:'#e9b61c',yolo:'#e8468f',nas:'#c8262c'};
+// fotky YOLO vrchu nie sú v repozitári; keď chýbajú, na chodníku sú namiesto nich hviezdy
+// fotky z YOLO vrchu sú v balíčkoch foto/yolo-*.js, aby sa v súboroch stránky neukazovali ako obrázky (nie je to šifra, len skrytie pred náhodným okom)
+const rozbal=s=>{const b=atob(s),K='zije sa len raz';let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^K.charCodeAt(i%K.length));return'data:image/jpeg;base64,'+btoa(o)};
+const balik=f=>f.p||(f.p=new Promise((ok,zle)=>{const s=document.createElement('script');s.src=`foto/${f.s}.js`;s.onload=()=>ok(rozbal(window.YOLO_FOTO[f.s]));s.onerror=()=>{f.p=null;s.remove();zle()};document.head.append(s)}));
+const ukazFoto=(o,f,cela)=>{o._f=f;if(f.d){o.src=`foto/${f.s}${cela?'-cela':''}.jpg`;return}o.src=f.m;if(!f.nie)balik(f).then(u=>{if(o._f===f)o.src=u},()=>{})};
+V.forEach(v=>v.fotky.forEach((f,k)=>{if(f.m)return;f.m=(window.YOLO_MEDAILY||[])[k];if(f.m)f.m=rozbal(f.m);if(!f.m){f.nie=true;f.m='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><path fill="#454a78" d="M0 0h256v256H0z"/><path fill="#ff6fb1" stroke="#0b0a12" stroke-width="12" d="M128 40q14 74 88 88-74 14-88 88-14-74-88-88 74-14 88-88z"/></svg>')}}));
 const pokoj=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // voľné rozmiestnenie hôr na úvode: [x, z, veľkosť, výška] pre každú, zvlášť na výšku, na tablet a na šírku (hľadá ho zdroj/rozhod.js)
 const MOB=matchMedia('(pointer:coarse)').matches,pos=V.map(()=>[0,0,1,0]);let stlpce=0;
-const ROZ={4:{el:.50,fov:40,p:[[6.63,-5.0,1.09,0],[3.23,-3.96,1.03,0.1],[4.54,-0.04,0.84,0.09],[1.75,0.0,0.84,0.13],[-0.57,-2.56,0.95,0.11],[-2.92,-1.01,0.91,0.15],[-5.95,-1.44,0.87,0.05],[-6.63,-5.47,1.11,0.34],[-4.01,-7.07,1.22,0.11]]},
-  3:{el:.72,fov:34,p:[[2.35,0.0,0.9,0.06],[2.05,-2.97,1.04,0.34],[3.92,-6.81,1.12,0.34],[0.81,-8.51,1.17,0.09],[-0.85,-4.19,1.05,0.3],[-0.27,-0.69,0.93,0.26],[-3.02,-1.82,1.02,0.19],[-3.92,-5.88,1.09,0],[-2.58,-10.02,1.22,0.03]]},
-  2:{el:.80,fov:30,p:[[0.15,-6.54,0.99,0.34],[2.16,-9.7,1.12,0.07],[2.85,-5.2,0.96,0.21],[1.12,-2.9,0.94,0.12],[1.82,0.0,0.91,0.02],[-0.8,-0.87,0.91,0.1],[-1.77,-4.18,1.05,0.09],[-2.85,-8.28,1.04,0.1],[-1.06,-11.41,1.16,0.04]]}};
-const UCHO=[.62,2.45,.25,2.8,.8,.5,2.2,.35,2.65]; // kam smeruje uško
+const ROZ={4:{el:.50,fov:40,p:[[1.56,-3.36,0.96,0.26],[-1.26,-6.5,1.16,0.34],[-5.96,-6.24,1.15,0.08],[-4.97,-1.25,0.84,0.14],[-2.4,-2.19,0.89,0.22],[0.01,-0.31,0.84,0],[3.31,0.0,0.84,0.26],[7.02,-1.27,0.86,0.07],[6.72,-4.9,1.05,0.21],[4.39,-7.76,1.22,0.34]]},
+  3:{el:.72,fov:34,p:[[-3.18,0.0,0.88,0.04],[-4.15,-3.29,1.03,0],[-5.27,-7.09,1.06,0.15],[-2.14,-6.0,1.07,0],[-1.17,-2.1,1.03,0],[1.76,-0.91,1.04,0.09],[1.09,-4.54,1.14,0.19],[2.95,-8.26,1.09,0.24],[-0.2,-9.83,1.14,0.07],[-3.59,-11.05,1.19,0.22]]},
+  2:{el:.80,fov:30,p:[[-0.67,0.0,0.88,0],[-2.38,-2.12,0.9,0.3],[-2.09,-6.74,1,0.1],[-1.58,-11.54,1.14,0.16],[0.62,-7.96,1.06,0.34],[-0.06,-3.8,1.04,0.2],[1.86,-1.09,1.02,0.18],[2.69,-5.22,1.02,0.17],[3.63,-9.72,1.06,0.02],[1.47,-12.96,1.13,0.07]]}};
+const UCHO=[.62,2.45,.25,2.8,.8,.5,2.2,.35,1.0,2.65]; // kam smeruje uško
 function rozloz(){const p=innerWidth/innerHeight,s=p>1.4?4:p>.62?3:2;if(s===stlpce)return false;stlpce=s;ROZ[s].p.forEach((q,i)=>pos[i]=q);return true}
 rozloz();
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,hl=t=>t*t*(3-2*t);
@@ -21,11 +27,11 @@ const den=d=>{const[r,m,x]=d.split('-');return`${+x}. ${MES[m-1]} (${CZ2[m-1]}) 
 function vypln(){const i=akt,t=inf(i),F=V[i].fotky,n=F.length,k=krok;
   document.body.dataset.svet=V[i].id;$('nazov').textContent=t.nazov;$('nazov').style.fontFamily=`'${PISMA[V[i].id]}',Yrsa,serif`;$('znak').style.setProperty('--z',ZNACKY[t.znacka]);$('typ').textContent=t.typ||'';$('typ').hidden=!t.typ;velNazvu();
   const c=$('cesta');c.hidden=!n;c.innerHTML='';
-  F.forEach((f,q)=>{const b=document.createElement('button');b.innerHTML=`<img alt="" src="${f.m}"><span>${mesiac(f.d)}</span>`;b.setAttribute('aria-label',`Káva z ${den(f.d)}`);if(q===k)b.setAttribute('aria-current','step');b.onclick=()=>zastav(q);c.append(b)});
+  F.forEach((f,q)=>{const b=document.createElement('button');b.innerHTML=`<img alt="" src="${f.m}">${f.d?`<span>${mesiac(f.d)}</span>`:''}`;b.setAttribute('aria-label',f.d?`Káva z ${den(f.d)}`:`Fotka ${q+1} z ${n}`);if(q===k)b.setAttribute('aria-current','step');b.onclick=()=>zastav(q);c.append(b)});
   $('panel').classList.toggle('prehlad',k<0);
   const f=$('foto');f.hidden=k<0;f.setAttribute('aria-label','Ukázať celú fotku');
-  if(k>=0){$('img').src=`foto/${F[k].s}.jpg`;$('datum').textContent=den(F[k].d)}
-  $('datum').hidden=k<0;
+  if(k>=0){ukazFoto($('img'),F[k]);if(!F[k].d&&!F[k].nie)F.forEach(f=>balik(f).catch(()=>{}));$('img').alt=F[k].d?'Fotka kávy':`Fotka ${k+1} z ${n}`;$('datum').textContent=F[k].d?den(F[k].d):''}
+  $('datum').hidden=k<0||!F[k].d;
   $('obsah').hidden=!n;$('list').hidden=!!n;
   $('dalej').disabled=i===N-1;
   $('dalej').setAttribute('aria-label',k<n-1?'Vyššie po ceste':'Ďalšia hora');$('spat').setAttribute('aria-label',k>=0?'Nižšie po ceste':i?'Predošlá hora':'Všetky hory');
@@ -42,14 +48,14 @@ function velNazvu(){const h=$('nazov'),i=akt;h.style.whiteSpace='nowrap';h.style
 document.fonts&&document.fonts.ready.then(velNazvu);addEventListener('resize',velNazvu);
 function popisPohladu(){$('pohlad').textContent=zhora?'Pozrieť z údolia':'Pozrieť zhora'}
 // názvy v polkruhu nad horami, každý vlastným písmom; posledná hora je do otvorenia len „?“
-const PISMA={vsrdci:'Pacifico',tulipan:'Emilys Candy',vrstvy:'Chango',vlny:'Fascinate Inline',srdce:'League Gothic',kridla:'New Rocker',rozeta:'Griffy',labut:'Berkshire Swash',nas:`Rye','Kolotoc`},FARBY={srdce:'#a3161d',tulipan:'#174a8c',rozeta:'#0f4a22',labut:'#8a5a00'};
+const PISMA={vsrdci:'Pacifico',tulipan:'Emilys Candy',vrstvy:'Chango',vlny:'Fascinate Inline',srdce:'League Gothic',kridla:'New Rocker',rozeta:'Griffy',labut:'Berkshire Swash',yolo:'Samorast',nas:`Rye','Kolotoc`},FARBY={srdce:'#a3161d',tulipan:'#174a8c',rozeta:'#0f4a22',labut:'#8a5a00',yolo:'#a81f60'};
 V.forEach((v,i)=>{const b=document.createElement('button'),z=verejny(i),jeden=z.length<3;b.setAttribute('aria-label',jeden?'Tajná hora':z);b.style.setProperty('--i',i);b.style.color=FARBY[inf(i).znacka];
   b.innerHTML=`<svg viewBox="-1.8 -1.8 3.6 2.2" aria-hidden="true"><path id="obl${i}" d="M-1.14 0A1.14 1.16 0 0 1 1.14 0" fill="none"/><text text-anchor="middle" style="font-family:'${PISMA[v.id]}',Yrsa,serif">${jeden?'':`<textPath href="#obl${i}" startOffset="50%"></textPath>`}</text></svg>`;
   const t=b.querySelector('text');(jeden?t:t.firstChild).textContent=z;if(jeden){t.setAttribute('y','-1.0');t.style.fontSize='1.25px'}b.onclick=()=>chod(i);
   b.onpointerenter=()=>nad=i;b.onpointerleave=()=>nad=-1;b.onfocus=()=>nad=i;b.onblur=()=>nad=-1;$('mapa').append(b)});
 function rozpis(){[...$('mapa').querySelectorAll('textPath')].forEach(p=>{const t=p.parentNode;t.style.fontSize='1px';t.style.fontSize=clamp(2.75/t.getComputedTextLength(),.2,.5)+'px'})}
 let nad=-1,casovac;
-function zastav(k){krok=k;ZVUK.tuk(akt,k);if(zhora){zhora=false;popisPohladu()}vypln();gl&&gl.zastav(k)}
+function zastav(k){k=Math.min(k,V[akt].fotky.length-1);krok=k;ZVUK.tuk(akt,k);if(zhora){zhora=false;popisPohladu()}vypln();gl&&gl.zastav(k)}
 const adresa=i=>location.pathname+location.search+(i<0?'#hory':'#'+(i+1));
 function prehlad(hned){if(vUvode)return;vUvode=true;krok=-1;zhora=false;popisPohladu();clearTimeout(casovac);document.body.classList.add('uvod');ZVUK.na('uvod',akt,-1);if(gl)gl.prehlad(hned||pokoj)}
 function domov(){if(vUvode)return;if(history.state&&history.state.hora)history.back();else{try{history.replaceState(null,'',adresa(-1))}catch{}prehlad()}}
@@ -62,7 +68,7 @@ const vpred=()=>vUvode?chod(0):krok<V[akt].fotky.length-1?zastav(krok+1):chod(ak
 $('start').onclick=()=>chod(0);$('spat').onclick=vzad;$('dalej').onclick=vpred;$('hore').onclick=()=>zastav(0);
 $('domov').onclick=domov;
 $('pohlad').onclick=()=>{zhora=!zhora;if(zhora&&krok>=0){krok=-1;vypln()}popisPohladu();gl&&gl.pohlad(zhora)};
-$('foto').onclick=()=>{$('velka').src=`foto/${V[akt].fotky[krok].s}-cela.jpg`;$('lupa').showModal()};$('zavri').onclick=()=>$('lupa').close();$('lupa').onclick=e=>{if(e.target===$('lupa'))$('lupa').close()};
+$('foto').onclick=()=>{const f=V[akt].fotky[krok];ukazFoto($('velka'),f,1);$('velka').alt=f.d?'Pôvodná fotka kávy':'Celá fotka';$('lupa').showModal()};$('zavri').onclick=()=>$('lupa').close();$('lupa').onclick=e=>{if(e.target===$('lupa'))$('lupa').close()};
 addEventListener('keydown',e=>{if($('lupa').open||$('hrac').open||$('sprievodca').open||KNIHA.otvorena||MENU.je||e.target===$('pismo'))return;if(e.key==='Escape')return vUvode?MENU.spat():domov();if(e.key==='ArrowRight'||e.key==='ArrowUp')vpred();if((e.key==='ArrowLeft'||e.key==='ArrowDown')&&!vUvode)vzad()});
 
 /* ---------- list na poslednej hore: ostáva v prehliadači, kým ho sama nepošle ---------- */
@@ -94,7 +100,7 @@ let gl=null;try{gl=svet();document.body.classList.add('gl3')}catch(e){console.wa
 function svet(){
   const r=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'});r.outputColorSpace='srgb-linear';
   const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1,.05,120);
-  const v3=()=>({value:new THREE.Vector3}),u={uHor:v3(),uZen:v3(),uSun:v3(),uAmb:v3(),uT:{value:0},uPre:{value:0},uDi:{value:10},uBl:{value:2},uHviezdy:{value:0}};
+  const v3=()=>({value:new THREE.Vector3}),u={uHor:v3(),uZen:v3(),uSun:v3(),uAmb:v3(),uT:{value:0},uPre:{value:0},uDi:{value:10},uBl:{value:2},uHviezdy:{value:0},uZrno:{value:0}};
   const tex=(src,hore=false)=>{const t=new THREE.Texture(),im=new Image;t.colorSpace=THREE.NoColorSpace;t.flipY=hore;t.anisotropy=MOB?4:8;t.minFilter=THREE.LinearMipmapLinearFilter;im.onload=()=>{t.image=im;t.needsUpdate=true;fronta.push(t)};im.src=src;return t};
   const fronta=[],px={value:1},kam=v3(),uP={value:V.map(()=>new THREE.Vector3)}; // x, z, ponorenie
   const hladina=(h,x,y)=>{const a=clamp((x+1)/2*M-.5,0,M-1.001),b=clamp((y+1)/2*M-.5,0,M-1.001),i=a|0,j=b|0,f=a-i,g=b-j;return mix(mix(h[j*M+i],h[j*M+i+1],f),mix(h[j*M+M+i],h[j*M+M+i+1],f),g)/65535};
@@ -128,7 +134,8 @@ function svet(){
          `g=PR(a*52.+vz*1.6);`,
          `g=ST(.5,vn(vec2(abs(a-.5)*70.,vz*3.5+3.)));`,
          `g=PR(vz*2.+.28*sin(a*6.28318*22.));`,
-         `DLA(30.);g=ST(length(vec2(q.x*1.5,q.y)),.30);`][sv.pas]}
+         `DLA(30.);g=ST(length(vec2(q.x*1.5,q.y)),.30);`,
+         `DLA(22.);g=max(ST(sqrt(abs(q.x)*1.5)+sqrt(abs(q.y)),.66),ST(length(vec2((abs(q.x)-.5)*2.4,q.y-.22)),.12));`][sv.pas]}
       ${sv.pas===4?`vec3 al=mix(vec3(.018,.016,.017),mix(vec3(.86),lin(uZ),max(g,step(vz,.10)+step(.90,vz))),pas);`:`vec3 al=mix(vec3(.90,.85,.78),lin(uZ),pas*max(g,step(vz,.10)+step(.90,vz)));`}float nl=dot(N,LUC);
       vec3 c=al*(uSun*max(nl,0.)*.72+uSun*.13*smoothstep(-.6,.6,nl)+uAmb*(.50+.35*N.y));
       vec3 h=normalize(LUC+E);c+=uSun*pow(max(dot(N,h),0.),90.)*.8;c+=lin(uHor)*pow(1.-max(dot(N,E),0.),4.)*.35;
@@ -199,12 +206,12 @@ function svet(){
     float vys(vec2 p){float m=ok(p).x;return -.52+puf(p)*(.30*smoothstep(.9,1.5,m)+.75*smoothstep(1.7,4.2,m));}`;
   const morG=new THREE.PlaneGeometry(1,1,...(MOB?[120,150]:[230,280]));morG.rotateX(-Math.PI/2);
   const vankuse=new THREE.Mesh(morG,new THREE.ShaderMaterial({uniforms:{...u,uP,uKol:{value:svety.map(w=>new THREE.Vector3(...hex(w.voda).map(x=>Math.pow(x*.62+.38,2.2))))}},vertexShader:GLSL+VLNA+`varying vec3 w,n;varying float ti,kr;varying vec4 ko;void main(){vec2 o=.5-abs(position.xz);kr=smoothstep(0.,.13,min(o.x,o.y));vec4 a=modelMatrix*vec4(position,1.);vec2 p=a.xz;float h=vys(p),e=.09;n=vec3(h-vys(p+vec2(e,0.)),e,h-vys(p+vec2(0.,e)));a.y=mix(-.66,h,kr);ti=ok(p).y;ko=kol(p);w=a.xyz;gl_Position=projectionMatrix*viewMatrix*a;}`,
-    fragmentShader:GLSL+`varying vec3 w,n;varying float ti,kr;varying vec4 ko;void main(){float d=length(cameraPosition-w);vec3 N=normalize(n+vec3(vn(w.xz*9.)-.5,0.,vn(w.xz*9.+9.)-.5)*.03);
+    fragmentShader:GLSL+`uniform float uZrno;varying vec3 w,n;varying float ti,kr;varying vec4 ko;void main(){float d=length(cameraPosition-w);vec3 N=normalize(n+vec3(vn(w.xz*9.)-.5,0.,vn(w.xz*9.+9.)-.5)*.03);
       float lit=clamp(.40+.75*dot(N,LUC)-.12+(w.y+.30)*.55,0.,1.);lit*=1.-.42*smoothstep(1.75,.75,ti);lit=mix(.6,lit,kr);
-      vec3 c=mix(oblak(lit),ko.rgb*(uSun*(.12+.50*lit)+uAmb*(.35+.25*lit)),ko.a*.66);gl_FragColor=vec4(von(hmla(c,d)),1.);}`}));vankuse.frustumCulled=false;vankuse.renderOrder=1;sc.add(vankuse);
+      vec3 c=mix(oblak(lit),ko.rgb*(uSun*(.12+.50*lit)+uAmb*(.35+.25*lit)),ko.a*.66);c*=1.+uZrno*(h2(floor(gl_FragCoord.xy*.7)+floor(uT*5.)*7.)-.5)*.22;gl_FragColor=vec4(von(hmla(c,d)),1.);}`}));vankuse.frustumCulled=false;vankuse.renderOrder=1;sc.add(vankuse);
   const more=[rov(-.66,`gl_FragColor=vec4(von(hmla(oblak(.6),d)),1.);`,{})];
   const obl=new THREE.Mesh(new THREE.SphereGeometry(90,32,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:u,vertexShader:`varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader:GLSL+`uniform float uHviezdy;varying vec3 v;void main(){vec3 d=normalize(v);float e=asin(clamp(d.y,-1.,1.)),a=atan(d.x,-d.z);
+    fragmentShader:GLSL+`uniform float uHviezdy,uZrno;varying vec3 v;void main(){vec3 d=normalize(v);float e=asin(clamp(d.y,-1.,1.)),a=atan(d.x,-d.z);
       vec3 c=mix(lin(uHor),lin(uZen),smoothstep(0.,mix(.62,.42,uPre),e));
       c+=uSun*vec3(.30,.17,.09)*exp(-pow(length(vec2(a+.75,(e-.03)*1.6))*2.1,2.))*.8;
       vec2 s=vec2(a*46.,e*52.),i=floor(s);float hv=h2(i);vec2 f=fract(s)-.5-(vec2(h2(i+3.),h2(i+7.))-.5)*.6;c+=uHviezdy*step(.90,hv)*smoothstep(.10,.0,length(f))*smoothstep(.12,.4,e)*(.5+.5*sin(uT*1.3+hv*90.));
@@ -212,6 +219,7 @@ function svet(){
         float top=(.120-q*.034)*o*o*1.25+.006;float m=smoothstep(top+.0025,top-.0025,e);
         vec3 hora=mix(lin(uHor)*(.80-q*.16),lin(uZen)*.55+vec3(.035,.018,.012),.28+q*.20);
         c=mix(c,mix(lin(uHor),hora,smoothstep(-.01,.07,e)),m);}
+      c*=1.+uZrno*((h2(floor(gl_FragCoord.xy*.7)+floor(uT*5.)*7.)-.5)*.34+(vn(vec2(a,e)*26.)-.5)*.35); // zrnité pozadie YOLO vrchu
       gl_FragColor=vec4(von(c),1.);}`}));obl.renderOrder=1.4;obl.frustumCulled=false;sc.add(obl);
   /* chodník z bodiek medzi šálkami a sneženie */
   const pts=(arr,vs,fs)=>{const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(arr),3));const m=new THREE.Points(g,new THREE.ShaderMaterial({uniforms:{...u,uPx:px,uC:kam},vertexShader:vs,fragmentShader:fs,transparent:true,depthWrite:false}));m.frustumCulled=false;m.renderOrder=3;sc.add(m);return m};
@@ -226,7 +234,8 @@ function svet(){
   const DOBA=[[0,[.86,.66,.60],[.10,.17,.34],[1.42,.98,.72],[.32,.42,.66],1],[.3,[.80,.83,.86],[.22,.44,.72],[1.42,1.14,.90],[.42,.48,.60],0],[.62,[.72,.85,.94],[.14,.38,.70],[1.45,1.32,1.15],[.46,.53,.64],0],[.86,[.98,.77,.55],[.29,.38,.62],[1.55,1.08,.72],[.42,.42,.55],0],[1,[1,.62,.38],[.17,.16,.36],[1.65,.92,.52],[.40,.36,.50],.8]];
   const PREDOBA=[0,[.99,.74,.60],[.15,.21,.45],[1.66,1.10,.76],[.40,.46,.70],.5];
   const doba=(t,pre)=>{let k=0;while(k<DOBA.length-2&&t>DOBA[k+1][0])k++;const a=DOBA[k],b=DOBA[k+1],f=clamp((t-a[0])/(b[0]-a[0]));[['uHor',1],['uZen',2],['uSun',3],['uAmb',4]].forEach(([n,i])=>u[n].value.set(...a[i].map((x,j)=>mix(mix(x,b[i][j],f),PREDOBA[i][j],pre))));u.uHviezdy.value=mix(mix(a[5],b[5],f),PREDOBA[5],pre);
-    const q=Math.min(Math.floor(S.i),N-2),g=S.i-q;['uHor','uZen'].forEach((n,k)=>{const A=hex(svety[q].nebo[k]),B=hex(svety[q+1].nebo[k]);['x','y','z'].forEach((o,j)=>u[n].value[o]=mix(u[n].value[o],mix(A[j],B[j],g),.68*(1-pre)))})};
+    const q=Math.min(Math.floor(S.i),N-2),g=S.i-q;['uHor','uZen'].forEach((n,k)=>{const A=hex(svety[q].nebo[k]),B=hex(svety[q+1].nebo[k]);['x','y','z'].forEach((o,j)=>u[n].value[o]=mix(u[n].value[o],mix(A[j],B[j],g),.68*(1-pre)))});
+    if(u.uZrno.value)[['uSun',[1.05,.96,1.14]],['uAmb',[.36,.38,.66]],['uHor',hex(SVETY.yolo.nebo[0])],['uZen',hex(SVETY.yolo.nebo[1])]].forEach(([n,c])=>['x','y','z'].forEach((o,j)=>u[n].value[o]=mix(u[n].value[o],c[j],.85*u.uZrno.value)))}; // na YOLO vrchu je modrý večer
   /* kamera; v = 1 je prehľad všetkých hôr, v = 0 pohľad na jednu horu */
   const UDOL={el:.37,di:3.12,ty:.27,v:0},udol=i=>i===N-1?{...UDOL,di:3.75,ty:.52}:UDOL,HORE={el:1.50,di:3.05,ty:0,v:0},CISLA=['el','ty','x','z','v','i'];
   const PRE={el:.5,di:14,ty:0,x:0,z:0,v:1,i:0,sx:0,sy:0},skus=new THREE.PerspectiveCamera(50,1,.05,120),bod=new THREE.Vector3;
@@ -262,7 +271,7 @@ function svet(){
   function tempo(dt){if(hotovo||document.hidden||dt>.2){sn=su=0;return}su+=dt;if(++sn<45)return;const pr=su/sn;sn=su=0;
     if(stare&&pr>stare*.93){kval=Math.min(1,kval/.8);hotovo=true;velkost();return}
     if(pr>.0186&&kval>.62){stare=pr;kval*=.8;velkost()}else stare=0}
-  let min=0,start=0,fn=0;
+  let min=0,start=0,fn=0;const YOLO=V.findIndex(v=>v.id==='yolo');
   let zahrej=4; // pod menu scéna stojí: nakreslí pár snímok, aby bola pripravená, a potom len po jednej posiela fotky do grafiky
   function snimka(ms){requestAnimationFrame(snimka);if(window.STOJ){sn=su=0;return}if(MENU.je&&--zahrej<0){sn=su=0;if(fronta.length&&!(++fn%8))r.initTexture(fronta.shift());return}const t=ms/1000,dtS=t-min,dt=Math.min(dtS,.05);min=t;start+=dt;u.uT.value=pokoj?2:t;if(start>2)tempo(dtS);
     if(let_){let_.t+=dt/let_.d;const p=clamp(let_.t),a=let_.a,b=let_.b;
@@ -281,7 +290,7 @@ function svet(){
       const vid=S.v>.02||i===akt||pos[i][1]<cam.position.z&&Math.hypot(pos[i][0]-S.x,pos[i][1]-S.z)<9;v.oz.vidno(vid);if(v.sk.visible&&vid)v.oz.poh(pokoj?2:t,dt,{el:S.el,r:v.r,nad:vUvode&&nad===i,ukaz:ukaz&&v.r>.6,krok:i===akt&&krok>=0,tab:i===N-1&&i===akt&&!vUvode&&!zhora&&v.r>.8&&S.v<.6});
       v.g.setIndex(i===akt&&S.v<.6||S.v<.5&&Math.abs(i-S.i)<.75?plny:S.v>.5?male:riedky)});
     obl.position.copy(cam.position).setY(0);more.forEach(m=>{m.position.x=S.x;m.position.z=S.z});
-    doba(S.i/(N-1),S.v);menovky();r.render(sc,cam);
+    u.uZrno.value=clamp(1-Math.abs(S.i-YOLO))*(1-S.v);doba(Math.min(1,S.i/(N-2)),S.v);menovky();r.render(sc,cam);
     if(fronta.length&&!(++fn%3))r.initTexture(fronta.shift())} // fotky idú do grafiky po jednej, nie všetky naraz pri otvorení hory
   if(!pokoj&&!MENU.zacalo)vrchy.forEach((v,i)=>v.cakaj=1+i*.13);
   const usad=()=>{vrchy.forEach(v=>{v.ciel=v.r=1;v.p=v.cakaj=0});azC=az=elC=elP=0;nad=-1;let_=null;Object.assign(S,PRE);posun=0;ukaz=false;$('mapa').classList.remove('vidno')};window.SCENA={usad};

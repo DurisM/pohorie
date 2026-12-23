@@ -63,16 +63,17 @@ window.TEXTY = {
     nas:     { nazov: `Formidable`,                video: `UoNSBtZgtQ0`, od: 4,   po: 60 },
   },
 
-  // znacka = farba turistickej značky: srdce (červená) | tulipan (modrá) | rozeta (zelená) | labut (žltá)
+  // znacka = farba turistickej značky: srdce (červená) | tulipan (modrá) | rozeta (zelená) | labut (žltá) | yolo (ružová)
   vrcholy: {
     vsrdci:  { nazov: `Dvojitá srdcovka`, typ: `srdce v srdci`,         znacka: `srdce` },
     tulipan: { nazov: `Tulipánový štít`,  typ: `tulipán`,               znacka: `tulipan` },
     vrstvy:  { nazov: `Vrstevnica`,       typ: `viacvrstvový tulipán`,  znacka: `tulipan` },
     vlny:    { nazov: `Vejárová stena`,   typ: `vlnité srdce`,          znacka: `rozeta` },
     srdce:   { nazov: `srdcøvka`,         typ: `srdce`,                 znacka: `srdce` },
-    kridla:  { nazov: `Okrídlený vrch`,   typ: `tulipán s krídlami`,    znacka: `tulipan` },
+    kridla:  { nazov: `Sovia hora`,       typ: `tulipán s krídlami`,    znacka: `tulipan` },
     rozeta:  { nazov: `Papradie`,         typ: `rozeta`,                znacka: `rozeta` },
     labut:   { nazov: `Labutí štít`,      typ: `labuť`,                 znacka: `labut` },
+    yolo:    { nazov: `YOLO vrch`,        typ: `žije sa len raz`,       znacka: `yolo` },
     // nahlad = čo je na úvode namiesto názvu; názov sa ukáže až po otvorení hory
     nas:     { nahlad: `?`, nazov: `A akú kávu urobíš mne?`, typ: ``,               znacka: `srdce` },
   },

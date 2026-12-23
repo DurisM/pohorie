@@ -6,9 +6,10 @@ window.SVETY={
   vrstvy: {voda:'#2a74bd',pena:'#fff6e4',skala:'#d8402f',nebo:['#ffe0a8','#3f7fc4'],pas:2,poc:6,pf:['#f6c12f','#2a74bd']},
   vlny:   {voda:'#d79a3f',pena:'#ffe9c2',skala:'#b9562c',nebo:['#ffd79a','#3f8f93'],pas:3,poc:5,pf:['#fff2d4','#ffd890']},
   srdce:  {voda:'#120e0f',pena:'#ffffff',skala:'#d3141a',nebo:['#c9282b','#140b0d'],pas:4,poc:6,pf:['#e3191f','#ffffff']},
-  kridla: {voda:'#2e4a68',pena:'#e3ecf6',skala:'#46566e',nebo:['#a9b9cc','#33445e'],pas:5,poc:2,pf:['#cfe4ff','#8fb4e0']},
+  kridla: {voda:'#24406a',pena:'#f3e3bf',skala:'#6b4a35',nebo:['#8f8fb4','#1c2a52'],pas:5,poc:8,pf:['#f3dfb8','#b07a48']},
   rozeta: {voda:'#1f6a50',pena:'#cfe894',skala:'#3b5e2b',nebo:['#cfe6b0','#2f6a63'],pas:6,poc:4,pf:['#fff27a','#c9ff7a']},
   labut:  {voda:'#3fa9bd',pena:'#ffffff',skala:'#86a9c4',nebo:['#d9f1f6','#5b9cc9'],pas:7,poc:3,pf:['#ffffff','#e6f7ff']},
+  yolo:   {voda:'#41468c',pena:'#ffffff',skala:'#e2559b',nebo:['#5f629f','#2a2d57'],pas:9,poc:9,pf:['#ff6fb1','#ffb0d4']},
   nas:    {voda:'#4c2f78',pena:'#f4e8ff',skala:'#7f55b0',nebo:['#ff9f8a','#3a2465'],pas:8,poc:7,pf:['#ffe27a','#ffffff']},
 };
 window.OZDOBY=function({THREE,u,px,GLSL,AMP}){
@@ -58,9 +59,10 @@ window.OZDOBY=function({THREE,u,px,GLSL,AMP}){
     vrstvy:{v:[['#f7f3ea',.24,.36],['#2463b8',.12,.25],['#f7c325',.0,.13],['#d8312a',-.42,.01]],r:.10},
     vlny:{v:[['#ffcf5a',.04,.18,.12],['#0e5560',-.38,.06]],r:.05,kov:.55},
     srdce:{v:[['#ffffff',.12,.22,.35],['#0d0a0b',-.02,.13],['#e3191f',-.40,.0]],r:.17,max:.60,ciara:4},
-    kridla:{v:[['#f3f7ff',.04,.20],['#14213d',-.40,.06]],r:.05,kov:.6},
+    kridla:{v:[['#ffd98c',.04,.20,.10],['#3a2214',-.40,.06]],r:.05,kov:.35,oci:[1,7]},
     rozeta:{v:[['#c6f06a',.05,.18],['#1e5a2c',-.38,.07]],r:.05},
-    labut:{v:[['#ffffff',.10,.20],['#8fdcea',.02,.11],['#17607c',-.40,.04]],r:.06}};
+    labut:{v:[['#ffffff',.10,.20],['#8fdcea',.02,.11],['#17607c',-.40,.04]],r:.06},
+    yolo:{v:[['#ffffff',.08,.20,.12],['#0b0a12',-.02,.09],['#0b0a12',-.46,-.02]],r:.02,max:.70}};
   const oblukL=(()=>{const t=[0];for(let k=1;k<=200;k++){const a=k/200*PI,b=(k-1)/200*PI;t.push(t[k-1]+Math.hypot(1.14*(cos(a)-cos(b)),1.16*(sin(a)-sin(b))))}return t})();
   const naObluku=s=>{const c=clamp(s,0,oblukL[200]);let k=1;while(k<200&&oblukL[k]<c)k++;const f=(c-oblukL[k-1])/(oblukL[k]-oblukL[k-1]),a=PI-(k-1+f)/200*PI;return{x:1.14*cos(a),y:1.16*sin(a),r:Math.atan2(-1.16*cos(a),1.14*sin(a))}};
   function napis(id){
@@ -68,6 +70,7 @@ window.OZDOBY=function({THREE,u,px,GLSL,AMP}){
     A.forEach((pi,k)=>{const a=adv[k]*vel,o=naObluku(s+a/2),f=k/A.length,l=[o.x,o.y,f];s+=a;if(!pi.v[0].length)return;q++;
       const m=M(0,0,0,0,0,o.r,vel),ox=-pi.a/2,c=cos(o.r),d=sin(o.r),kam=(x,y)=>{m.x=o.x+(x*c-y*d)*vel;m.y=o.y+(x*d+y*c)*vel;return m};
       st.v.forEach(([F,z0,z1,zi],w)=>pis(S,pi.v[w],kam(ox,0),z0,z1,Array.isArray(F)?F[(q-1)%F.length]:F,zi||0,l));
+      if(st.oci&&st.oci.includes(k)){const g=gula(14,8),oko=(x,y,z,r,h,f,e)=>{const n=kam(x,y);S.pridaj(g,{...n,z:z*vel,s:[r*vel,r*vel,h*vel]},f,e,l)};oko(0,.262,.13,.165,.10,'#fff3d6',.15);oko(0,.262,.17,.125,.10,'#ffb019',.45);oko(0,.262,.215,.068,.085,'#120c0a',0);oko(-.028,.292,.285,.022,.02,'#ffffff',1)}
       if(st.ciara===k){const g=plocha(-.05,.05,q=>[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]][Math.round(q*4)%4],4),z=(sx,sy,zz,f,e)=>{const n=kam(0,.375);S.pridaj(g,{...n,z:zz*vel,rz:o.r-.62,s:[sx*vel,sy*vel,vel]},f,e,l)};z(.088,.68,.17,'#0d0a0b',0);z(.055,.64,.235,'#ff2329',.4)}});
     return S.mesh(mat({vlni:1,kov:st.kov}))}
   function otaznik(vel,ziar=true,farby=['#ffce4a','#d8252b','#4a2170']){const S=new Siet,v=P.otaznik.riadky[0][0],m=M(-v.a/2*vel,0,0,0,0,0,vel);
@@ -106,20 +109,63 @@ window.OZDOBY=function({THREE,u,px,GLSL,AMP}){
     srdce(g){const pl=plocha(-.5,.5,q=>[cos(q*2*PI),sin(q*2*PI)],56),KR=[[2.80,.30,.20,0],[.30,.26,.21,1],[3.62,.50,.17,2],[-.50,.46,.18,3],[4.10,.80,.14,4],[-1.02,.78,.15,5],[2.30,.22,.13,6],[.86,.20,.12,7]];
       const V=KR.map(([a,y,r,d])=>{const m=new THREE.Mesh(new Siet().pridaj(pl,M(0,0,0,0,0,0,[1,1,.16]),'#0d0a0b').mesh(null).geometry,kruhM(d));g.add(m);return m});
       let bl=1;return(t,dt,o)=>{bl+=((o.krok?0:1)-bl)*(1-Math.exp(-dt*6));V.forEach((m,k)=>{const[a,y,r]=KR[k],q=a+.05*sin(t*.4+k*1.7),R=k>5?.98:1.02;m.position.set(cos(q)*R,y+.03*sin(t*1.1+k*2.1),sin(q)*R);m.rotation.set(-.22,.38*sin(t*.55+k*1.3),0);m.scale.setScalar(r*(1+.05*Math.pow(Math.abs(sin(t*2.6+k*.9)),10))*(k>5?bl||.001:1));m.visible=k<6||bl>.02})}},
-    kridla(g,vys,v){const S=new Siet;for(let r=0;r<3;r++)for(let k=0;k<9-r;k++){const a=1.30-k*.185-r*.06,L=(.44-k*.026)*(1-r*.27),x=.03+k*.030;S.pridaj(gula(8,6),M(x+cos(a)*L/2,.02-k*.012+sin(a)*L/2,.012*r+k*.002,0,0,a,[L/2,.036-.004*r,.010]),['#dfe9f6','#ffffff','#b9cde6'][r])}S.pridaj(gula(10,6),M(.10,.02,.01,0,0,-.35,[.15,.045,.03]),'#ffffff');
-      const P=new THREE.Group,L=new THREE.Group,a=pridajM(P,S);klon(L,a);L.scale.x=-1;g.add(P);g.add(L);const y=v.top?v.vh*AMP*.60:.5;P.position.set(v.top[0]+.13,y,v.top[1]-.10);L.position.set(v.top[0]-.13,y,v.top[1]-.10);
-      const O=new Siet,gu=gula(12,8);[[0,0,.12],[.12,-.02,.09],[-.12,-.02,.10],[.05,.07,.09],[-.06,.06,.08]].forEach(([x,y,r])=>O.pridaj(gu,M(x,y,0,0,0,0,[r,r*.8,r*.8]),'#53637d'));const o=pridajM(g,O),o2=klon(g,o),bl=[.02,.0,-.05,-.13,-.005,-.13,-.045,-.27,.075,-.09,.02,-.09,.055,0],bm=mat(),B=new Siet().pridaj(vysun(bl,[7],[0,1,2,0,2,5,0,5,6,2,3,4,2,4,5],-.015,.015),M(),'#ffe14a',1),b1=pridajM(g,B,bm),b2=klon(g,b1);
-      return t=>{const f=.34*sin(t*2.3);P.rotation.set(0,-f,.12*sin(t*2.3+.5));L.rotation.set(0,f,-.12*sin(t*2.3+.5));o.position.set(.86,.44+.02*sin(t),.34);o2.position.set(-.90,.38+.02*sin(t+2),.10);o2.scale.setScalar(.85);b1.position.set(.86,.40,.36);b2.position.set(-.90,.35,.12);const z=x=>x%3.1<.10||(x%3.1>.18&&x%3.1<.34);b1.visible=z(t);b2.visible=z(t+1.4)}},
+    // sovy na stromoch: hlavu otáčajú samostatne, očami žmurkajú; štvrtá krúži okolo vrcholu
+    kridla(g,vys,v){const G=gula(11,8),D=gula(8,6),kuz=rot([[1,0],[.55,.5],[0,1]],7),lp=(S,x,y,z,s,f,r=[0,0,0],zi=0)=>S.pridaj(G,M(x,y,z,...r,s),f,zi);
+      const FAR=[['#8a5a34','#f0dcb4','#5e3a20','#b98350'],['#a9a7ad','#fbf6ea','#77747e','#d3d0d2'],['#b4713a','#ffe9c4','#7c4620','#d99a58']]; // chrbát, brucho, tmavé pierka, svetlé pierka
+      const telo=(F,let_)=>{const S=new Siet;lp(S,0,.112,0,[.086,.118,.076],F[0]);lp(S,0,.098,.020,[.069,.098,.066],F[1]);
+        for(let r=0;r<4;r++)for(let k=0;k<4-(r%2);k++){const x=(k-(3-(r%2))/2)*.030,y=.150-r*.031,q=1-(x/.069)**2-((y-.098)/.098)**2;if(q>.05)S.pridaj(D,M(x,y,.020+.066*Math.sqrt(q),.25,0,0,[.0085,.013,.005]),F[2])}
+        for(const s of[1,-1]){if(!let_){lp(S,s*.080,.112,-.004,[.026,.092,.060],F[2],[.10,0,s*.13]);for(let k=0;k<3;k++)lp(S,s*(.090-k*.006),.118-k*.030,.012-k*.016,[.020,.044,.036],F[k%2?0:3],[.25,0,s*.16])}
+          for(let k=-1;k<2;k++)S.pridaj(D,M(s*.034+k*.012,.004,.050,0,0,0,[.007,.009,.018]),'#f0a02c')}
+        for(let k=-1;k<2;k++)lp(S,k*.022,.015,-.066,[.018,.070,.010],k?F[0]:F[2],[.42,0,k*.14]);return S};
+      const hlava=F=>{const S=new Siet;lp(S,0,.040,0,[.082,.068,.070],F[0]);for(const s of[1,-1]){lp(S,s*.034,.038,.042,[.044,.046,.030],F[2],[0,s*.34,0]);lp(S,s*.034,.038,.047,[.038,.040,.030],F[1],[0,s*.34,0]);S.pridaj(kuz,M(s*.050,.078,.004,.10,0,-s*.50,[.024,.066,.016]),F[2]);S.pridaj(kuz,M(s*.049,.078,.010,.10,0,-s*.50,[.014,.050,.012]),F[3])}
+        lp(S,0,.066,.056,[.012,.030,.016],F[0],[-.25,0,0]);S.pridaj(kuz,M(0,.034,.072,PI-.28,0,0,[.012,.036,.013]),'#f39a26');return S};
+      const oci=new Siet;for(const s of[1,-1]){oci.pridaj(G,M(s*.036,0,.066,0,s*.30,0,[.025,.025,.016]),'#ffc021',.30);oci.pridaj(G,M(s*.0375,0,.0745,0,s*.30,0,[.0145,.0145,.011]),'#120c0a');oci.pridaj(D,M(s*.0375-.005,.006,.0845,0,0,0,.0042),'#ffffff',1)}
+      let oM=null;const sova=(k,let_)=>{const o=new THREE.Group,h=new THREE.Group,F=FAR[k];pridajM(o,telo(F,let_));pridajM(h,hlava(F));const e=oM?klon(h,oM):oM=pridajM(h,oci);e.position.y=.040;h.position.y=.200;o.add(h);g.add(o);return{o,h,e}};
+      // strom: krivý kmeň s koreňmi a dutinou, konáre, olistené chumáče a machový ostrovček
+      const K1='#6a4630',K2='#4a2f20',strom=(maly)=>{const S=new Siet,kon=(b,r0,r1,f=K1)=>S.pridaj(rura(b,q=>r0+(r1-r0)*q,7),M(),f);S.pridaj(G,M(0,-.005,0,0,0,0,[.135,.034,.120]),'#4e6b3c');
+        kon([[.02,0,0],[.0,.10,.0],[-.035,.24,-.01],[-.02,.38,-.02],[.035,.52,-.03],[.03,.64,-.03]],.052,.020);for(let k=0;k<5;k++){const a=k*1.256+.3;kon([[.015,.075,0],[cos(a)*.055,.030,sin(a)*.055],[cos(a)*.115,.012,sin(a)*.10]],.024,.007,k%2?K2:K1)}
+        kon([[-.03,.235,-.01],[.06,.262,.05],[.15,.258,.075],[.235,.285,.07]],.027,.012);kon([[-.02,.40,-.02],[-.10,.47,.01],[-.17,.56,.0]],.020,.008);kon([[.03,.50,-.03],[.12,.57,-.05],[.19,.65,-.05]],.018,.007);kon([[-.03,.27,-.01],[-.10,.30,.03],[-.15,.36,.05]],.015,.006,K2);
+        S.pridaj(G,M(-.005,.150,.040,0,0,0,[.020,.030,.012]),'#1a100b');for(let k=0;k<7;k++)S.pridaj(D,M(-.005+cos(k*.9)*.023,.150+sin(k*.9)*.033,.043,0,0,0,.0075),K2);
+        const li=['#2f5c46','#3d7355','#4f8a5c'];[[.03,.70,-.03,.135],[-.17,.60,.0,.095],[.20,.68,-.05,.10],[-.07,.68,.02,.10],[.12,.74,.0,.095],[-.155,.385,.05,.050],[.245,.305,.07,.038]].slice(0,maly?6:7).forEach(([x,y,z,r],c)=>{for(let k=0;k<(r>.09?6:3);k++){const a=k*2.4+c,q=k?.55:0;S.pridaj(D,M(x+cos(a)*r*q,y+(k%3-1)*r*.30,z+sin(a)*r*q,0,a,0,[r*.62,r*.46,r*.58]),li[(k+c)%3])}});return S};
+      const T1=pridajM(g,strom()),ST=[[T1,-.69,.44,1.12,.25],[klon(g,T1),.83,-.18,.95,-.55],[klon(g,T1),-.80,-.20,.74,.55]];ST.forEach(([m,x,z,s,q])=>{m.position.set(x,vys(x,z)+.005,z);m.scale.setScalar(s);m.rotation.y=q});
+      const smrek=new Siet;S3(smrek);function S3(S){S.pridaj(rura([[0,0,0],[0,.08,0]],.012,6),M(),K2);for(let k=0;k<4;k++)S.pridaj(kuz,M(0,.045+k*.062,0,0,k*.6,0,[.082-k*.017,.105,.082-k*.017]),['#234a40','#2c5a4a','#356a54','#437c60'][k])}
+      let s0=null;[[3.52,.93],[3.86,.90],[4.10,.96],[4.42,.88],[4.70,.95],[5.02,.89],[5.32,.96],[5.58,.90]].forEach(([a,r],k)=>{const m=s0?klon(g,s0):s0=pridajM(g,smrek),x=cos(a)*r,z=sin(a)*r;m.position.set(x,vys(x,z)-.01,z);m.scale.setScalar(.85+.5*((k*5)%4)/4)});
+      const SO=ST.map(([m,,,s],k)=>{const q=sova(k),b=[[.135,.283,.070],[.10,.279,.062],[.10,.279,.062]][k];m.updateMatrix();q.o.position.set(...b).applyMatrix4(m.matrix);q.o.scale.setScalar([1.45,1.2,.92][k]);q.o.rotation.y=[.42,-.45,.40][k];q.y=q.o.position.y;return q});
+      const L=sova(2,true),kr=new Siet;for(let k=0;k<8;k++){const f=k/7;kr.pridaj(D,M(.05+f*.17,-.002*k,-.050+.018*f,.0,.55-f*1.0,0,[.017,.007,.075-.022*f]),['#7c4620','#e2ab6c'][k%2])}kr.pridaj(D,M(.105,.006,.004,0,.10,0,[.125,.016,.034]),'#b4713a');kr.pridaj(D,M(.07,.010,-.020,0,.10,0,[.085,.012,.036]),'#d99a58');
+      const k1=new THREE.Group,k2=new THREE.Group;const kM=pridajM(k1,kr);klon(k2,kM);k2.scale.x=-1;k1.position.set(.045,.150,-.01);k2.position.set(-.045,.150,-.01);kM.rotation.x=-PI/2;k2.children[0].rotation.x=-PI/2;L.o.scale.setScalar(1.25);L.o.add(k1,k2);
+      // mesiac
+      const me=plocha(-.02,.02,q=>{const n=q*2;return n<1?[cos(PI*(.5+n))*.15,sin(PI*(.5+n))*.15]:[cos(PI*(1.5-(n-1)))*.075,sin(PI*(1.5-(n-1)))*.15]},72,[-.11,0]),mS=pridajM(g,new Siet().pridaj(me,M(),'#ffe6a3',.75));
+      const vrch=v.vh*AMP;return(t,dt,o)=>{SO.forEach((q,k)=>{const f=t*.23+k*1.9,c=Math.floor(f),e=clamp((f-c)*7),ot=n=>[0,.75,-.55,.25,-1.0,1.05,0][((n*3+k*2)%7+7)%7],s=e*e*(3-2*e);q.h.rotation.y=ot(c-1)+(ot(c)-ot(c-1))*s;q.h.rotation.z=.10*sin(t*.5+k*2)*(k+1)/2;const z=(t*.31+k*.37)%1;q.e.scale.y=z<.035||(z>.06&&z<.09)?.08:1;q.o.position.y=q.y+.003*sin(t*2+k);q.o.rotation.z=.025*sin(t*.8+k)});
+        const a=t*.45,mv=.5+.5*sin(t*.5),kl=sin(t*6.5)*(.18+.40*mv);L.o.visible=!o.krok&&!o.ukaz;mS.visible=!o.ukaz;L.o.position.set(v.top[0]+cos(a)*.98,vrch+.02+.07*sin(t*.7),v.top[1]-.34-sin(a)*.50);L.o.rotation.set(1.15,Math.atan2(-sin(a)*.98,-cos(a)*.50),-.22,'YXZ');L.h.rotation.x=-.95;k1.rotation.y=-kl-.10;k2.rotation.y=kl+.10;
+        mS.position.set(v.top[0]-.50,vrch+.24+.015*sin(t*.6),v.top[1]-.30);mS.rotation.set(0,.25*sin(t*.4),-.35)}},
     rozeta(g,vys){const S=new Siet,K=11,os=k=>{const f=k/K;return[f*.30,.34*sin(f*2.0),0]};S.pridaj(rura(Array.from({length:K+1},(_,k)=>os(k)),f=>.010*(1.1-f),5),M(),'#3c6b25');for(let k=1;k<=K;k++){const[x,y]=os(k),L=.12*sin(PI*(.16+.80*k/K))+.012;for(const s of[1,-1])S.pridaj(gula(6,4),M(x+.012,y-.012,s*L/2,s*.28,-s*.35,.5-k*.10,[.016,.005,L/2]),k%2?'#4f9a35':'#77bd45')}
       const a=pridajM(g,S),b=[];for(let k=0;k<15;k++){const m=k?klon(g,a):a,q=k<11?PI*(1.0+k/10*1.0):[.25,PI-.25,.55,PI-.55][k-11],r=.80+.06*(k%2);m.position.set(cos(q)*r,vys(cos(q)*r,sin(q)*r)-.01,sin(q)*r);m.scale.setScalar(.85+.4*((k*5)%4)/4);m.userData.q=-q+(k%3-1)*.35;b.push(m)}return t=>b.forEach((m,k)=>{m.rotation.set(0,m.userData.q,.10*sin(t*1.1+k*.9)+.08)})},
     labut(g,vys){const S=new Siet,b='#ffffff',gu=gula(12,8);S.pridaj(gu,M(0,.05,0,0,0,.10,[.135,.062,.078]),b);S.pridaj(gu,M(-.125,.085,0,0,0,-.55,[.055,.022,.035]),b);for(const s of[1,-1]){S.pridaj(gu,M(-.03,.085,s*.055,s*.25,s*.10,-.22,[.115,.050,.022]),'#f1f6fb');S.pridaj(gu,M(-.075,.115,s*.050,s*.3,s*.1,-.45,[.075,.030,.016]),b)}
       const K=[];for(let k=0;k<=14;k++){const f=k/14;K.push([.105+.060*sin(f*PI*1.05)-.052*f*0+(f>.55?(f-.55)*.10:0)-.05*sin(f*PI*2)*.6,.05+.20*sin(Math.min(f*1.75,PI/2))+(f>.86?-(f-.86)*.12:0),0])}S.pridaj(rura(K,f=>.028-.012*f,8),M(),b);const h=K[14];S.pridaj(gu,M(h[0]+.012,h[1]+.002,0,0,0,-.3,[.034,.024,.022]),b);S.pridaj(rot([[.012,0],[.009,.02],[0,.045]],8),M(h[0]+.040,h[1]-.007,0,0,0,-PI/2-.3),'#ff8a1f');S.pridaj(gu,M(h[0]+.040,h[1]+.006,0,0,0,0,[.010,.010,.013]),'#1b1512');for(const s of[1,-1])S.pridaj(gu,M(h[0]+.022,h[1]+.008,s*.019,0,0,0,.0045),'#111111');
       const a=pridajM(g,S),L=[a,klon(g,a),klon(g,a)];return t=>L.forEach((m,k)=>{const q=[.55,1.45,2.5][k]+.42*sin(t*.16+k*.9)+(k-1)*.06,sm=cos(t*.16+k*.9)>0?1:-1,r=.86;m.position.set(cos(q)*r,vys(cos(q)*r,sin(q)*r)*.5+.012+.006*sin(t*2+k),sin(q)*r);const c=-q-sm*PI/2;let d=((c-(m.userData.y??c))%(2*PI)+3*PI)%(2*PI)-PI;m.userData.y=(m.userData.y??c)+d*.03;m.rotation.set(.03*sin(t*1.7+k),m.userData.y,.03*sin(t*2+k));m.scale.setScalar([1.25,1.0,.85][k])})},
+    // hviezdy, prevrhnutá šálka s rozliatym mliekom a kocky, ktoré sa stále hádžu
+    yolo(g,vys){const CI='#0b0a12',mc=(x,e)=>Math.sign(x)*Math.pow(Math.abs(x),e),hv=r=>q=>[mc(cos(q*2*PI),2.5)*r,mc(sin(q*2*PI),2.5)*r],G=gula(12,8);
+      const hS=new Siet().pridaj(plocha(-.10,.10,hv(1.34),48),M(0,0,-.03),CI).pridaj(plocha(-.05,.16,hv(1),48),M(),'#ff5fa8',.30),h0=pridajM(g,hS),HV=[[2.80,.34,.120],[.22,.40,.125],[3.70,.62,.100],[-.52,.68,.110],[4.45,.86,.090],[-1.15,.92,.075]].map((q,k)=>({q,m:k?klon(g,h0):h0}));
+      // šálka: obrys zvonka dnu, uško, pásik
+      const S=new Siet;S.pridaj(rot([[0,0],[.060,0],[.075,.012],[.108,.085],[.120,.165],[.126,.170],[.118,.172],[.100,.090],[.066,.022],[0,.018]],22),M(),'#fffaf0');S.pridaj(rot([[.1165,.120],[.1205,.150]],22),M(0,0,0,0,0,0,[1.012,1,1.012]),'#ff5fa8',.1);S.pridaj(rura(Array.from({length:11},(_,k)=>{const a=-PI*.5+k/10*PI;return[.100+.068*cos(a),.092+.050*sin(a),0]}),.014,8),M(0,0,0,0,2.3),'#fffaf0');
+      const sa=pridajM(g,S),kal=(r,n,f)=>q=>{const a=q*2*PI,c=.5+.5*sin(a*n+f);return[cos(a)*(r+r*.62*c*c*(.6+.4*sin(a*3.+f*2.))),sin(a)*(r+r*.62*c*c*(.6+.4*sin(a*2.+f)))]};
+      const ml=pridajM(g,new Siet().pridaj(plocha(-.010,.008,kal(.185,7,.6),84),M(0,0,0,-PI/2,0,0,[1.35,.92,1]),'#c98f5a').pridaj(plocha(-.004,.018,kal(.125,6,1.9),72),M(.02,0,.01,-PI/2,0,0,[1.35,.90,1]),'#ffffff',.12).pridaj(G,M(.36,.006,.06,0,0,0,[.026,.010,.022]),'#ffffff').pridaj(G,M(.31,.006,-.13,0,0,0,[.018,.009,.016]),'#c98f5a').pridaj(G,M(.42,.006,-.03,0,0,0,[.015,.008,.013]),'#ffffff'));
+      const k0=pridajM(g,new Siet().pridaj(G,M(0,0,0,0,0,0,[.015,.019,.015]),'#ffffff',.1)),KV=[k0,...[1,2,3,4,5].map(()=>klon(g,k0))];
+      // hracie kocky
+      const ko=(()=>{const a=gula(28,18),p=[],n=[];for(let i=0;i<a.p.length;i+=3){const v=[a.p[i],a.p[i+1],a.p[i+2]],d=Math.pow(v.reduce((s,x)=>s+x**8,0),1/8),w=v.map(x=>x/d),l=Math.hypot(...w.map(x=>x**7));p.push(...w);n.push(...w.map(x=>x**7/l))}return{p,n,i:a.i}})();
+      const kocka=(f,b)=>{const S=new Siet().pridaj(ko,M(0,0,0,0,0,0,.062),f),o=.46,Z=[[[0,0]],[[-o,-o],[o,o]],[[-o,-o],[0,0],[o,o]],[[-o,-o],[o,o],[-o,o],[o,-o]],[[-o,-o],[o,o],[-o,o],[o,-o],[0,0]],[[-o,-o],[o,o],[-o,o],[o,-o],[-o,0],[o,0]]],st=[[1,1,0],[1,-1,5],[0,1,1],[0,-1,4],[2,1,2],[2,-1,3]];
+        st.forEach(([os,zn,c])=>Z[c].forEach(([x,y])=>{const q=[0,0,0],s=[.0135,.0135,.0135];q[os]=zn*.0615;q[(os+1)%3]=x*.062;q[(os+2)%3]=y*.062;s[os]=.004;if(!c)s.forEach((v,k)=>k!==os&&(s[k]=.019));S.pridaj(G,M(...q,0,0,0,s),b)}));return pridajM(g,S)};
+      const KO=[[kocka('#ffffff',CI),-.74,.48,1.30,.5],[kocka('#ff5fa8','#ffffff'),-.88,.22,1.05,1.1],[kocka('#23264a','#ff8cc2'),.93,-.06,1.0,.2]];
+      const roh=new THREE.Group;g.add(roh);roh.add(sa,ml,...KV);roh.position.set(.78,Math.max(...[[.78,.44],[.66,.58],[.52,.70]].map(q=>vys(...q)))+.012,.42);roh.rotation.y=PI+.80;ml.position.set(.25,0,-.02);ml.scale.setScalar(.80);
+      return t=>{HV.forEach(({q:[a,y,r],m},k)=>{const b=a+.07*sin(t*.5+k*1.9),R=k>3?.80:1.0,s=Math.abs(sin(t*1.5+k*1.1));m.position.set(cos(b)*R,y+.07*s,sin(b)*R);m.rotation.set(0,.5*sin(t*.8+k*2),.28*sin(t*1.5+k*1.1)+(k%2?.2:-.15));m.scale.set(r*(1.04-.10*s),r*(.92+.16*s),r)});
+        const ky=.06*sin(t*1.6);sa.position.set(-.02,.118,0);sa.rotation.set(.16,.12+ky*.5,-1.62+ky);
+        KV.forEach((m,k)=>{const p=(t*.62+k/6)%1,u_=.10+.38*p;m.position.set(.08+u_,.13+(.42-.05*(k%3))*p*(1-p)*1.6-.12*p,(k%3-1)*.13*p);m.scale.setScalar((1.25-.18*(k%3))*Math.min(1,p*7,(1-p)*9)||.001)});
+        KO.forEach(([m,x,z,s,q],k)=>{const f=t*.34+k*.37,c=Math.floor(f),e=clamp((f-c)*2.6),h=e*e*(3-2*e);m.position.set(x,vys(x,z)+.058*s+.26*4*e*(1-e)*(1-.3*k),z);m.rotation.set((c%4+h)*PI/2,q,((c*2)%4+2*h)*PI/2,'YXZ');m.scale.setScalar(s)})}},
     nas(g){const b=[['#ffce4a','#d8252b','#4a2170'],['#ff8fd0','#6a37a8','#2a154a'],['#8ff0e0','#246a9a','#20164a']].map(f=>pridajM(g,otaznik(.26,false,f))),L=[...b,klon(g,b[0]),klon(g,b[1]),klon(g,b[2]),klon(g,b[0])];return t=>L.forEach((m,k)=>{const q=k/7*2*PI+t*.14;m.position.set(cos(q)*.99,.16+.10*sin(t*.9+k*1.9)+(k%2)*.22,sin(q)*.99);m.rotation.set(0,sin(t*.8+k)*.7,.25*sin(t*1.1+k*2));m.scale.setScalar(.8+.35*(k%3)/2)})}};
-  /* ---------- počasie: 0 srdcia, 1 lupene, 2 dážď, 3 sneh, 4 svetlušky, 5 vietor, 6 konfety, 7 iskry ---------- */
-  function pocasie(w){const n=[34,40,70,60,34,44,40,46][w.poc],g=new THREE.BufferGeometry,A=new Float32Array(n*3),C=k=>new THREE.Vector3(...rgb(w.pf[k]));for(let i=0;i<n*3;i++)A[i]=(Math.sin((i+1)*78.233*(w.pas+1))*43758.5453)%1*.5+.5;g.setAttribute('position',new THREE.BufferAttribute(A,3));
+  /* ---------- počasie: 0 srdcia, 1 lupene, 2 dážď, 3 sneh, 4 svetlušky, 5 vietor, 6 konfety, 7 iskry, 8 pierka, 9 ružové hviezdy ---------- */
+  function pocasie(w){const n=[34,40,70,60,34,44,40,46,26,30][w.poc],g=new THREE.BufferGeometry,A=new Float32Array(n*3),C=k=>new THREE.Vector3(...rgb(w.pf[k]));for(let i=0;i<n*3;i++)A[i]=(Math.sin((i+1)*78.233*(w.pas+1))*43758.5453)%1*.5+.5;g.setAttribute('position',new THREE.BufferAttribute(A,3));
     const m=new THREE.Points(g,new THREE.ShaderMaterial({uniforms:{...u,uPx:px,uA:{value:C(0)},uB:{value:C(1)}},transparent:true,depthWrite:false,vertexShader:`#define T ${w.poc}
-      uniform float uPx,uT;varying float f,h,a;void main(){vec3 s=position;h=s.z;float v=.5+.5*s.x,t,y;vec3 p;float A=s.x*6.2832,R=sqrt(s.y)*1.02;
+      uniform float uPx,uT;varying float f,h,a,vz;void main(){vec3 s=position;h=s.z;float v=.5+.5*s.x,t,y;vec3 p;float A=s.x*6.2832,R=sqrt(s.y)*1.02;
       #if T==2
       t=fract(s.z+uT*1.5*v);y=.62*(1.-t);p=vec3(cos(A)*R,y,sin(A)*R);
       #elif T==0
@@ -128,12 +174,16 @@ window.OZDOBY=function({THREE,u,px,GLSL,AMP}){
       t=fract(s.z+.5);y=.10+.65*s.z+.06*sin(uT*.7+A*4.);p=vec3(cos(A+.2*sin(uT*.3+A))*(.35+.65*s.y),y,sin(A+.2*sin(uT*.3+A))*(.35+.65*s.y));t=.5;
       #elif T==5
       t=fract(s.z+uT*.10);A+=uT*.9*v;R=.72+.38*s.y;y=.10+.65*s.z;p=vec3(cos(A)*R,y+.03*sin(A*3.),sin(A)*R);t=.5;
+      #elif T==8
+      t=fract(s.z+uT*.055*v);y=1.02*(1.-t);p=vec3(cos(A)*R+.12*sin(uT*.8*v+A*5.),y+.025*sin(uT*1.6*v+A*5.),sin(A)*R);
+      #elif T==9
+      t=fract(s.z+uT*.045*v);y=.02+1.05*t;R=.42+.66*s.y;p=vec3(cos(A+.3*sin(uT*.4*v))*R,y,sin(A+.3*sin(uT*.4*v))*R);
       #elif T==7
       t=.5;y=.05+.95*s.z;R=.45+.62*s.y;p=vec3(cos(A+uT*.06)*R,y,sin(A+uT*.06)*R);
       #else
       t=fract(s.z+uT*.13*v);y=.98*(1.-t);p=vec3(cos(A)*R+.07*sin(uT*.9+A*5.),y,sin(A)*R+.05*cos(uT*.8+A*3.));
       #endif
-      vec4 q=modelViewMatrix*vec4(p,1.);float d=-q.z;gl_PointSize=clamp(uPx*(T==2?.036:T==4?.060:T==5?.060:T==7?.050:T==3?.030:.040)*(.7+.6*s.y)/d,2.,60.);f=smoothstep(0.,.12,t)*smoothstep(1.,.85,t);
+      vec4 q=modelViewMatrix*vec4(p,1.);float d=-q.z;gl_PointSize=clamp(uPx*(T==2?.036:T==4?.060:T==5?.060:T==7?.050:T==8?.085:T==9?.085:T==3?.030:.040)*(.7+.6*s.y)/d,2.,60.);f=smoothstep(0.,.12,t)*smoothstep(1.,.85,t);
       #if T==4
       f*=.35+.65*pow(.5+.5*sin(uT*2.*v+A*5.),2.);
       #elif T==7
@@ -141,9 +191,16 @@ window.OZDOBY=function({THREE,u,px,GLSL,AMP}){
       #elif T==5
       f*=.75;
       #endif
-      a=uT*(1.+s.y)+A;gl_Position=projectionMatrix*q;}`,
+      #if T==9
+      a=.45*sin(uT*1.7*v+A*5.);gl_PointSize*=.72+.28*sin(uT*2.6*v+A*7.);vz=smoothstep(7.,16.,gl_PointSize);
+      #elif T==8
+      a=.9*cos(uT*.8*v+A*5.)+A*.3;
+      #else
+      a=uT*(1.+s.y)+A;
+      #endif
+      gl_Position=projectionMatrix*q;}`,
       fragmentShader:`#define T ${w.poc}
-      uniform vec3 uA,uB;varying float f,h,a;void main(){vec2 p=(gl_PointCoord-.5)*2.;p.y=-p.y;float m=0.;vec3 c=mix(uA,uB,step(.5,fract(h*7.)));
+      uniform vec3 uA,uB;varying float f,h,a,vz;void main(){vec2 p=(gl_PointCoord-.5)*2.;p.y=-p.y;float m=0.;vec3 c=mix(uA,uB,step(.5,fract(h*7.)));
       #if T==0
       p*=1.15;p.y-=.05;float x=abs(p.x);m=smoothstep(.06,-.06,length(vec2(p.x,p.y-.62*sqrt(x)))-.78);
       #elif T==1
@@ -158,6 +215,10 @@ window.OZDOBY=function({THREE,u,px,GLSL,AMP}){
       m=smoothstep(.10,.0,abs(p.y+.18*sin(p.x*2.6+a)))*smoothstep(1.,.2,abs(p.x));
       #elif T==6
       float s=sin(a),k=cos(a);p=mat2(k,s,-s,k)*p;m=step(abs(p.x),.62)*step(abs(p.y),.62*abs(sin(a*1.9))+.08);
+      #elif T==9
+      float s=sin(a),k=cos(a);p=mat2(k,s,-s,k)*p;float r=sqrt(abs(p.x))+sqrt(abs(p.y));m=smoothstep(1.02,.95,r);c=mix(c,vec3(.04,.035,.07),smoothstep(.80,.87,r)*vz);
+      #elif T==8
+      float s=sin(a),k=cos(a);p=mat2(k,s,-s,k)*p;p.y+=.25*p.x*p.x;float w=.30*sqrt(max(1.-p.x*p.x*1.15,0.))*(1.-.35*p.x);m=smoothstep(.05,-.05,abs(p.y)-w)*step(-.86,p.x);m=max(m,smoothstep(.05,.0,abs(p.y))*step(abs(p.x),.97));c*=1.-.35*smoothstep(.07,.0,abs(p.y))-.14*step(.6,fract(p.x*5.+abs(p.y)*4.));
       #else
       float r=length(p);m=max(smoothstep(.14,.0,abs(p.x)*abs(p.y)*6.)*smoothstep(1.,.1,r),exp(-r*r*14.));
       #endif

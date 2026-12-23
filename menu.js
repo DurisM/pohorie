@@ -1,4 +1,4 @@
-// Úvodné menu: karta s horami sa zväčší na celú obrazovku, knižka vyletí zo svojej karty. Adresy: (nič) = menu, #hory = prehľad, #1 až #9 = hora.
+// Úvodné menu: karta s horami sa zväčší na celú obrazovku, knižka vyletí zo svojej karty. Adresy: (nič) = menu, #hory = prehľad, #1 až #10 = hora.
 window.MENU=(()=>{const $=i=>document.getElementById(i),B=document.body,M=$('menu'),O=$('mObraz'),VN=$('mVnut'),IM=$('mDych'),I1=IM.querySelector('img'),K=$('kniha'),pokoj=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const mix=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,DLHO=950,zaklad=()=>location.pathname+location.search;
 const naHory=()=>location.hash==='#hory',priamo=()=>/^#(hory$|[1-9])/.test(location.hash);
@@ -65,7 +65,7 @@ if(je)B.classList.add('menu');rozmer();poloz(0);if(je)dychaj();else O.hidden=tru
 const znova=()=>{if(je&&!smer){rozmer();poloz(0)}};addEventListener('resize',znova);I1.addEventListener('load',()=>smer||rozmer());document.fonts&&document.fonts.ready.then(znova);
 // ---------- scéna a knižka sa načítajú, až keď je menu nakreslené ----------
 function nacitaj(){if(nacitaj.bolo)return;nacitaj.bolo=true;const S=M.dataset.potom.split(' ');S.forEach(u=>{const l=document.createElement('link');l.rel='preload';l.as='script';l.href=u;document.head.append(l)});
-  // jeden po druhom; keď spojenie vypadne, skúsi ten istý súbor znova
-  (function dalsi(i,pokus){if(i===S.length){hotovo=true;if(naHory()||!priamo())podla();if(cakaKnihu)otvorKnihu();return}const s=document.createElement('script');s.src=S[i];s.onload=()=>dalsi(i+1,0);s.onerror=()=>{s.remove();if(pokus<5)setTimeout(()=>dalsi(i,pokus+1),300*(pokus+1))};B.append(s)})(0,0)}
+  // jeden po druhom; keď spojenie vypadne, skúsi ten istý súbor znova; bez náhľadov z foto/ sa zaobíde
+  (function dalsi(i,pokus){if(i===S.length){hotovo=true;if(naHory()||!priamo())podla();if(cakaKnihu)otvorKnihu();return}const s=document.createElement('script');s.src=S[i];s.onload=()=>dalsi(i+1,0);s.onerror=()=>{s.remove();if(pokus>1&&/^foto\//.test(S[i]))return dalsi(i+1,0);if(pokus<5)setTimeout(()=>dalsi(i,pokus+1),300*(pokus+1))};B.append(s)})(0,0)}
 const poKresleni=()=>requestAnimationFrame(()=>setTimeout(nacitaj,je?60:0));je&&document.fonts?document.fonts.ready.then(poKresleni):poKresleni();setTimeout(nacitaj,1500);
 return{hory,spat,podla,skry,zatvorKnihu,otvorKnihu,zacalo,get je(){return je}}})();
