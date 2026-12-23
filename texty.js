@@ -30,7 +30,7 @@ window.TEXTY = {
         { obr: `srdce`,  text: `<b>srdcøvka</b> je celá v štýle Twenty One Pilots, aj s prečiarknutým ø.` },
       ] },
       { nadpis: `Prečo tu hrá hudba`, uvod: `Každá hora má svoju náladu, tak má aj svoju hudbu. Keď prejdeš inam, plynule sa zmení.`, body: [
-        { obr: `vlny`,        text: `<b>V pozadí</b> hrajú melódie Twenty One Pilots.` },
+        { obr: `vlny`,        text: `<b>V pozadí</b> hrajú melódie Twenty One Pilots vybrané ku každej hore.` },
         { obr: `nota`,        text: `<b>Nota</b> pustí skutočnú pesničku od Twenty One Pilots, vybranú k hore. Papradie má Trees, Dvojitá srdcovka Tear in My Heart.` },
         { obr: `reproduktor`, text: `<b>Reproduktor</b> v rohu hudbu vypne a zapne.` },
       ] },
