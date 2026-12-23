@@ -6,7 +6,9 @@ const ZNACKY={srdce:'#c8262c',tulipan:'#1f5fa8',rozeta:'#2c7a3f',labut:'#e9b61c'
 const rozbal=s=>{const b=atob(s),K='zije sa len raz';let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^K.charCodeAt(i%K.length));return'data:image/jpeg;base64,'+btoa(o)};
 const balik=f=>f.p||(f.p=new Promise((ok,zle)=>{const s=document.createElement('script');s.src=`foto/${f.s}.js`;s.onload=()=>ok(rozbal(window.YOLO_FOTO[f.s]));s.onerror=()=>{f.p=null;s.remove();zle()};document.head.append(s)}));
 const ukazFoto=(o,f,cela)=>{o._f=f;if(f.d){o.src=`foto/${f.s}${cela?'-cela':''}.jpg`;return}o.src=f.m;if(!f.nie)balik(f).then(u=>{if(o._f===f)o.src=u},()=>{})};
-V.forEach(v=>v.fotky.forEach((f,k)=>{if(f.m)return;f.m=(window.YOLO_MEDAILY||[])[k];if(f.m)f.m=rozbal(f.m);if(!f.m){f.nie=true;f.m='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><path fill="#454a78" d="M0 0h256v256H0z"/><path fill="#ff6fb1" stroke="#0b0a12" stroke-width="12" d="M128 40q14 74 88 88-74 14-88 88-14-74-88-88 74-14 88-88z"/></svg>')}}));
+// na Papradí je pred kávami fotka s jeleňom; v = o koľko vyššie visí, aby sa jeleň zmestil pod ňu
+V.find(v=>v.id==='rozeta').fotky.unshift({s:'jelen-1',v:.22});
+V.forEach(v=>v.fotky.forEach((f,k)=>{if(f.m)return;f.m=v.id==='yolo'?(window.YOLO_MEDAILY||[])[k]:window.JELEN_MEDAILA;if(f.m)f.m=rozbal(f.m);if(!f.m){f.nie=true;f.m='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><path fill="#454a78" d="M0 0h256v256H0z"/><path fill="#ff6fb1" stroke="#0b0a12" stroke-width="12" d="M128 40q14 74 88 88-74 14-88 88-14-74-88-88 74-14 88-88z"/></svg>')}}));
 const pokoj=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // voľné rozmiestnenie hôr na úvode: [x, z, veľkosť, výška] pre každú, zvlášť na výšku, na tablet a na šírku (hľadá ho zdroj/rozhod.js)
 const MOB=matchMedia('(pointer:coarse)').matches,pos=V.map(()=>[0,0,1,0]);let stlpce=0;
@@ -29,8 +31,8 @@ function vypln(){const i=akt,t=inf(i),F=V[i].fotky,n=F.length,k=krok;
   const c=$('cesta');c.hidden=!n;c.innerHTML='';
   F.forEach((f,q)=>{const b=document.createElement('button');b.innerHTML=`<img alt="" src="${f.m}">${f.d?`<span>${mesiac(f.d)}</span>`:''}`;b.setAttribute('aria-label',f.d?`Káva z ${den(f.d)}`:`Fotka ${q+1} z ${n}`);if(q===k)b.setAttribute('aria-current','step');b.onclick=()=>zastav(q);c.append(b)});
   $('panel').classList.toggle('prehlad',k<0);
-  const f=$('foto');f.hidden=k<0;f.setAttribute('aria-label','Ukázať celú fotku');
-  if(k>=0){ukazFoto($('img'),F[k]);if(!F[k].d&&!F[k].nie)F.forEach(f=>balik(f).catch(()=>{}));$('img').alt=F[k].d?'Fotka kávy':`Fotka ${k+1} z ${n}`;$('datum').textContent=F[k].d?den(F[k].d):''}
+  document.body.dataset.foto=k>=0&&!F[k].d?'cela':'';const f=$('foto');f.hidden=k<0;f.setAttribute('aria-label','Ukázať celú fotku');
+  if(k>=0){ukazFoto($('img'),F[k]);if(!F[k].d&&!F[k].nie)F.forEach(f=>f.d||balik(f).catch(()=>{}));$('img').alt=F[k].d?'Fotka kávy':`Fotka ${k+1} z ${n}`;$('datum').textContent=F[k].d?den(F[k].d):''}
   $('datum').hidden=k<0||!F[k].d;
   $('obsah').hidden=!n;$('list').hidden=!!n;
   $('dalej').disabled=i===N-1;
@@ -194,7 +196,7 @@ function svet(){
       const st=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.12,6),new THREE.MeshBasicMaterial({color:0x2a1a12}));st.position.y=.06;gr.add(st);
       const ob=new THREE.Mesh(new THREE.CircleGeometry(.078,48),new THREE.MeshBasicMaterial);ob.material.color.setStyle('#f6ecd2','srgb-linear');ter.add(ob);
       const kr=new THREE.Mesh(new THREE.CircleGeometry(.070,48),new THREE.MeshBasicMaterial({map:tex(f.m,true)}));kr.position.z=.002;ter.add(kr);ter.position.y=.185;gr.add(ter);gr.visible=false;sk.add(gr);
-      return{gr,ter,x,y,z,s:0}});
+      return{gr,ter,st,x,y,z,s:0,v:f.v||0}});
     const O={sk,me,m,g,vl,cp,med,C,uN,top:v.top,vh:hladina(h,...v.top),r:0,ciel:1,p:0};O.oz=ozdob(O,v.id,(x,y)=>hladina(h,x,y)*AMP);return O});
   /* more oblakov, obloha */
   const rov=(y,fs,o)=>{const g=new THREE.PlaneGeometry(200,200);g.rotateX(-Math.PI/2);const me=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:{...u,uP},vertexShader:`varying vec3 w;void main(){vec4 a=modelMatrix*vec4(position,1.);w=a.xyz;gl_Position=projectionMatrix*viewMatrix*a;}`,
@@ -291,7 +293,7 @@ function svet(){
       v.p+=((zacla(i)?1:0)-v.p)*(1-Math.exp(-dt*(pokoj?99:3.2)));v.sk.position.set(XZ[i][0],pos[i][3]*S.v*(1-S.w)-1.7*v.p,XZ[i][1]);v.sk.visible=v.p<.985;uP.value[i].set(v.sk.position.x,v.sk.position.z,v.p);
       v.uN.value+=((vUvode&&nad===i?1:0)-v.uN.value)*(1-Math.exp(-dt*9));
       v.sk.scale.setScalar(mix(1,pos[i][2],S.v*(1-S.w))*(1+.045*v.uN.value));
-      v.med.forEach((e,k)=>{const zi=i===akt&&!vUvode&&!zhora&&v.r>.72+.04*k?1:0,ci=zi*(k===krok?1.28:krok<0?1:.72);e.s+=(ci-e.s)*(1-Math.exp(-dt*(pokoj?99:7)));e.gr.visible=e.s>.02;if(!e.gr.visible)return;e.gr.position.set(e.x,e.y*v.r*AMP,e.z);e.gr.scale.setScalar(e.s);e.ter.quaternion.copy(cam.quaternion)});
+      v.med.forEach((e,k)=>{const zi=i===akt&&!vUvode&&!zhora&&v.r>.72+.04*k?1:0,ci=zi*(k===krok?1.28:krok<0?1:.72);e.s+=(ci-e.s)*(1-Math.exp(-dt*(pokoj?99:7)));e.gr.visible=e.s>.02;if(!e.gr.visible)return;e.gr.position.set(e.x,e.y*v.r*AMP,e.z);e.gr.scale.setScalar(e.s);if(e.v){const h=e.v/e.s;e.ter.position.y=.185+h;e.st.position.y=(.12+h)/2;e.st.scale.y=(.12+h)/.12}e.ter.quaternion.copy(cam.quaternion)});
       const vz=clamp((v.r-.5)*2.2)*(1-S.v)*(v.med.length&&i===akt?0:1);v.vl.visible=vz>.02;v.vl.position.y=v.vh*v.r*AMP;v.vl.scale.setScalar(Math.max(vz,.001));
       const vid=S.v>.02||i===akt||pos[i][1]<cam.position.z&&Math.hypot(pos[i][0]-S.x,pos[i][1]-S.z)<9;v.oz.vidno(vid);if(v.sk.visible&&vid)v.oz.poh(pokoj?2:t,dt,{el:S.el,r:v.r,nad:vUvode&&nad===i,ukaz:ukaz&&v.r>.6,krok:i===akt&&krok>=0,tab:i===N-1&&i===akt&&!vUvode&&!zhora&&v.r>.8&&S.v<.6});
       v.g.setIndex(i===akt&&S.v<.6||S.v<.5&&Math.abs(i-S.i)<.75?plny:S.v>.5?male:riedky)});
@@ -305,7 +307,7 @@ function svet(){
   usad();if(!MENU.zacalo)vyrast();
   r.compile(sc,cam);requestAnimationFrame(snimka);
   /* ťahanie otáča, rýchle potiahnutie prstom prejde na ďalší vrchol, ťuknutie vyberie horu alebo kávu */
-  const vv=new THREE.Vector3;function trafa(x,y){let b=-1,m=1e9;vrchy[akt].med.forEach((e,k)=>{if(e.s<.3)return;vv.set(pos[akt][0]+e.x,e.y*vrchy[akt].r*AMP+.185*e.s,pos[akt][1]+e.z).project(cam);const d=Math.hypot((vv.x+1)/2*W-x,(1-vv.y)/2*H-y);if(d<m){m=d;b=k}});if(b<0)return b;const v=vrchy[akt].med[b];v.gr.getWorldPosition(vv);return m<Math.max(26,px.value/r.getPixelRatio()*.078*v.s/cam.position.distanceTo(vv)*.95)?b:-1}
+  const vv=new THREE.Vector3;function trafa(x,y){let b=-1,m=1e9;vrchy[akt].med.forEach((e,k)=>{if(e.s<.3)return;vv.set(pos[akt][0]+e.x,e.y*vrchy[akt].r*AMP+.185*e.s+e.v,pos[akt][1]+e.z).project(cam);const d=Math.hypot((vv.x+1)/2*W-x,(1-vv.y)/2*H-y);if(d<m){m=d;b=k}});if(b<0)return b;const v=vrchy[akt].med[b];v.ter.getWorldPosition(vv);return m<Math.max(26,px.value/r.getPixelRatio()*.078*v.s/cam.position.distanceTo(vv)*.95)?b:-1}
   const smer=new THREE.Vector3;function ktora(x,y){if(dole||S.w>.05)return -1;const o=cam.position,d=smer.set(x/W*2-1,1-y/H*2,.5).unproject(cam).sub(o).normalize();let b=-1,m=1e9;
     // lúč proti kužeľu hory: hľadá sa prvý bod pod obrysom
     for(let i=0;i<N;i++){const t0=(1.0-o.y)/d.y,t1=(-.3-o.y)/d.y;if(!(t1>0))continue;for(let k=0;k<=24;k++){const t=mix(Math.max(t0,0),t1,k/24),X=o.x+d.x*t-pos[i][0],Y=o.y+d.y*t-pos[i][3],Z=o.z+d.z*t-pos[i][1],vr=V[i].top,s=clamp(Y/.95),R=(1.08*(1-s)+.14*s)*pos[i][2];if(Math.hypot(X-vr[0]*s,Z-vr[1]*s)<R){if(t<m){m=t;b=i}break}}}return b}
@@ -322,7 +324,7 @@ function svet(){
       vrchy[i].ciel=0;let_={typ:'cesta',a:{...S},b,n:i,t:0,d:4.4}},
     prehlad(hned){rovno();teraz();vrchy.forEach(v=>v.ciel=1);if(hned){Object.assign(S,PRE);let_=null;return}let_={typ:'let',a:{...S},b:{...PRE,i:S.i},t:0,d:2.4}},
     zastav(k){const n=akt;rovno();teraz();vrchy[n].ciel=1;let b={x:pos[n][0],z:pos[n][1],...udol(n)};
-      if(k>=0){const e=vrchy[n].med[k];b={x:pos[n][0]+e.x,z:pos[n][1]+e.z,ty:e.y*AMP+.13,el:.40,di:1.28,v:0}}
+      if(k>=0){const e=vrchy[n].med[k];b={x:pos[n][0]+e.x,z:pos[n][1]+e.z,ty:e.y*AMP+.13+e.v*.95,el:e.v?.26:.40,di:e.v?1.72:1.28,v:0}}
       S.i=n;let_={typ:'krok',a:{...S},b,t:0,d:pokoj?.01:1.25}},
     pohlad(h){const n=akt;rovno();vrchy[n].ciel=h?0:1;S.i=n;let_={typ:'pohlad',a:{...S},b:{x:pos[n][0],z:pos[n][1],...(h?HORE:udol(n))},t:0,d:pokoj?.01:1.8}}}
 }

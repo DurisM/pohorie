@@ -54,7 +54,7 @@ body:not(.uvod) #intro{opacity:0;visibility:hidden;transition:opacity .7s,visibi
  #panel{left:0;right:0;top:auto;bottom:calc(68px + max(10px,env(safe-area-inset-bottom)));transform:none;width:auto;padding:0 14px}
  #tabula{min-height:58px;padding:9px 42px 5px 14px;width:fit-content;max-width:100%}#tabula h2{font-size:27px}#typ{font-size:18px}
  #telo{margin:0;padding:12px;flex-direction:column;gap:12px}
- #cesta{align-self:stretch;flex-direction:row;justify-content:space-between}.prehlad #cesta span{display:none}#cesta::before{left:20px;right:20px;top:50%;bottom:auto;border-left:0;border-top:3px dotted #fbf3e690;margin:-1.5px 0 0}
+ #cesta{align-self:stretch;flex-direction:row;justify-content:space-between;gap:2px}.prehlad #cesta span{display:none}#cesta::before{left:20px;right:20px;top:50%;bottom:auto;border-left:0;border-top:3px dotted #fbf3e690;margin:-1.5px 0 0}
  #obsah{display:flex;gap:14px;align-items:flex-start}#slova{flex:1;min-width:0}
  #foto{flex:none;width:118px;margin:0}#pismo{height:104px}#stav{font-size:18px;margin:6px 0 8px}#hore{margin-top:8px}
  #nav{left:14px;right:14px;bottom:max(10px,env(safe-area-inset-bottom))}#profil{max-width:none}#spat,#dalej{width:52px}
@@ -121,7 +121,7 @@ body:not(.uvod) #intro{opacity:0;visibility:hidden;transition:opacity .7s,visibi
 #vstup span{background:var(--tabula);color:var(--atrament);font-weight:600;font-size:27px;line-height:1;padding:19px 34px 14px;border-radius:4px;animation:vstup 2.2s ease-in-out infinite}
 #vstup[hidden]{opacity:0;visibility:hidden;pointer-events:none}@keyframes vstup{50%{transform:scale(1.05)}}
 /* YOLO vrch: fotky na výšku celé, bez dátumov */
-[data-svet=yolo] #foto{display:grid;place-items:center;margin:0}[data-svet=yolo] #foto img{width:auto;max-width:100%;height:min(46vh,370px);aspect-ratio:auto;object-fit:contain}[data-svet=yolo] #panel:not(.prehlad) #slova{display:none}
+:is([data-svet=yolo],[data-foto=cela]) #foto{display:grid;place-items:center;margin:0}:is([data-svet=yolo],[data-foto=cela]) #foto img{width:auto;max-width:100%;height:min(46vh,370px);aspect-ratio:auto;object-fit:contain}:is([data-svet=yolo],[data-foto=cela]) #panel:not(.prehlad) #slova{display:none}
 @media(min-width:821px) and (min-height:621px){[data-svet=yolo] .prehlad #cesta{align-self:stretch;flex-direction:row;justify-content:space-between}[data-svet=yolo] .prehlad #cesta::before{left:20px;right:20px;top:50%;bottom:auto;border-left:0;border-top:3px dotted #fbf3e690;margin:-1.5px 0 0}[data-svet=yolo] .prehlad #cesta img{width:52px;height:52px}}
-@media(max-width:820px),(max-height:620px){[data-svet=yolo] #obsah{justify-content:center}[data-svet=yolo] #foto{width:auto}[data-svet=yolo] #foto img{height:min(27vh,220px)}}
+@media(max-width:820px),(max-height:620px){:is([data-svet=yolo],[data-foto=cela]) #obsah{justify-content:center}:is([data-svet=yolo],[data-foto=cela]) #foto{width:auto}:is([data-svet=yolo],[data-foto=cela]) #foto img{height:min(27vh,220px)}}
 @media(max-width:374px){#cesta{gap:0}#cesta img{width:41px;height:41px}}
