@@ -37,6 +37,9 @@ window.TEXTY = {
     ],
   },
 
+  // Sova, ktorá lieta v knižke „Ako na to“: bublina, keď si sadne, a okienko, keď ju niekto na druhý pokus chytí
+  sova: { bublina: `Chyť ma!`, nadpis: `Chytila si sovu!`, text: `Vyhrávaš zlatého bludišťáka.`, zavriet: `Zavrieť` },
+
   // Posledná hora: sem Elča napíše, kam pôjdete, a pošle ti to.
   list: {
     vyzva: `Kam pôjdeme? Napíš a pošli mi.`,

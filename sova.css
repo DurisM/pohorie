@@ -1,0 +1,21 @@
+/* sova v knižke: počiatok je medzi pazúrmi, --v je jej výška */
+#sova{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:8}
+#sova svg{position:absolute;height:calc(var(--v)*1.17);width:calc(var(--v)*1.53);left:calc(var(--v)*-.765);top:calc(var(--v)*-1.035);overflow:visible}
+#sova .kridlo{animation:sMav .34s ease-in-out infinite alternate}@keyframes sMav{from{transform:rotate(-42deg)}to{transform:rotate(34deg) scaleY(.86)}}
+#sova .kridlo,#sova .zlozene{transition:opacity .16s}#sova .zlozene{opacity:0}#sova.sedi .zlozene{opacity:1}#sova.sedi .kridlo{opacity:0;animation-play-state:paused}
+#sova .noha{transition:transform .2s;transform:translateY(-3px)}#sova.sedi .noha{transform:none}
+#sova .hlava{transform-origin:0 -58px}#sova.sedi .hlava{animation:sHlava 3.4s ease-in-out infinite}@keyframes sHlava{0%,18%,100%{transform:none}28%,46%{transform:rotate(-13deg)}58%,80%{transform:rotate(11deg)}}
+#sova .oci{transform-origin:0 -75px;animation:sZmurk 3.1s infinite}@keyframes sZmurk{0%,93%,100%{transform:none}96%{transform:scaleY(.08)}}
+#sovaTuk{position:absolute;width:max(46px,calc(var(--v)*.8));height:calc(var(--v)*1.06);left:0;bottom:-6px;transform:translateX(-50%);border-radius:40%;touch-action:manipulation}#sova.sedi #sovaTuk{pointer-events:auto}
+#sovaBub{position:absolute;left:calc(100% + 9px);top:22%;padding:.38em .62em .2em;border-radius:14px;background:var(--pena);color:#6b2a22;font-weight:600;font-size:clamp(15px,calc(var(--v)*.24),21px);line-height:1;white-space:nowrap;box-shadow:0 4px 12px #1b131055;opacity:0;transition:opacity .2s}#sova.sedi #sovaBub{opacity:1;transition:opacity .3s .25s}
+#sovaBub::after{content:"";position:absolute;right:calc(100% - 1px);top:50%;margin-top:-7px;border:7px solid transparent;border-right-color:var(--pena);border-left:0}
+#sovaOkno{margin:auto;border:0;padding:32px 32px 28px;width:min(90vw,460px);max-height:min(88dvh,680px);overflow-y:auto;background:var(--tabula);color:var(--atrament);border-radius:6px;box-shadow:0 24px 70px #1b1310a0;text-align:center}
+#sovaOkno[open]{animation:sPrid .45s cubic-bezier(.2,.8,.3,1)}#sovaOkno::backdrop{background:#1b131094}
+#kniha #sovaOkno h2{font-weight:600;font-size:34px;line-height:1;margin-bottom:12px;text-wrap:balance}#kniha #sovaOkno p{font-size:22px;line-height:1.28;white-space:pre-line;text-wrap:pretty}
+#sovaOkno .tlac{margin-top:24px;background:#6b2a22;color:#fbe6c0}#sovaOkno .tlac:hover{background:#83392f}#sovaOkno :focus-visible{outline-color:#c98a2b}
+#sovaOkno svg{display:block;height:min(300px,44dvh);margin:14px auto 0;overflow:visible}#sovaOkno .tlac{margin-top:18px}
+#sovaOkno .postava{transform-origin:0 0;animation:sTanec 1.5s ease-in-out infinite alternate}@keyframes sTanec{from{transform:rotate(-3.5deg)}to{transform:rotate(3.5deg)}}
+#sovaOkno .lesk{animation:sLesk 1.7s ease-in-out infinite alternate}#sovaOkno .lesk:nth-of-type(even){animation-delay:-1.1s}@keyframes sLesk{from{opacity:.25}to{opacity:1}}
+@media(max-height:460px){#sovaOkno{padding:16px 24px 14px}#sovaOkno svg{height:38dvh;margin-top:8px}#sovaOkno .tlac{margin-top:10px}#kniha #sovaOkno h2{font-size:27px;margin-bottom:4px}#kniha #sovaOkno p{font-size:19px}}
+@media(prefers-reduced-motion:reduce){#sova *,#sovaOkno,#sovaOkno *{animation:none!important}}
+@media(max-width:350px){#sovaBub{font-size:13px;left:calc(100% + 6px);padding-inline:.5em}}
