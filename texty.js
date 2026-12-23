@@ -37,7 +37,7 @@ window.TEXTY = {
     ],
   },
 
-  // Sova, ktorá lieta v knižke „Ako na to“: bublina, keď si sadne, a okienko, keď ju niekto na druhý pokus chytí; znova = na čo sa potom občas spýta
+  // Sova, ktorá lieta v knižke „Ako na Latte Art“: bublina, keď si sadne, a okienko, keď ju niekto na druhý pokus chytí; znova = na čo sa potom občas spýta
   sova: { bublina: `Chyť ma!`, vypnut: `Vypnúť sovu`, zapnut: `Zapnúť sovu`, znova: `Chceš ma znova naháňať?`, nadpis: `Chytila si sovu!`, text: `Vyhrávaš zlatého bludišťáka.`, zavriet: `Zavrieť` },
 
   // Posledná hora: sem Elča napíše, kam pôjdete, a pošle ti to.
